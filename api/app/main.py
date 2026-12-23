@@ -12,6 +12,7 @@ from .core.config import get_settings
 from .core.error_handlers import register_error_handlers
 from .core.middleware import register_middleware
 from .features.auth import router as auth
+from .features.content import router as content
 from .features.events import router as events
 from .features.follows import router as follows
 from .features.leaderboards import router as leaderboards
@@ -45,6 +46,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(content.router)
     app.include_router(posts.router)
     app.include_router(comments.router)
     app.include_router(polls.router)

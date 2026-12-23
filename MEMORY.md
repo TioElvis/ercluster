@@ -10,8 +10,11 @@ Polls, attendance and realtime (6) are done.
 Events (7) are done (never tried against the real 42).
 Students, leaderboards, profiles and follows (8) are done.
 Notifications and push (9) are done.
-Next: content (10), web (12-18), docs (19).
-For the web port: push messages link to `/u/{login}` and `/post/{id}`.
+Content (10) is done: the whole API is ported.
+Next: web (12-18), docs (19).
+For the web port: content moved from `/github/*` to `/content/*`; status has no
+`configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
+push messages link to `/u/{login}` and `/post/{id}`.
 post type is `poll` (was `sondaggio`); live events carry no
 viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
 On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
