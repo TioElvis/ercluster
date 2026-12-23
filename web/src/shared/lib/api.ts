@@ -17,6 +17,15 @@ export function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+/** The message of an error body; validation errors come as a list. */
+function errorDetail(data: unknown): string | null {
+  if (!data || typeof data !== "object" || !("detail" in data)) return null;
+  const { detail } = data as { detail: unknown };
+  if (!Array.isArray(detail)) return String(detail);
+  const first = detail[0] as { msg?: string } | undefined;
+  return first?.msg?.replace(/^Value error, /, "") ?? null;
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(apiUrl(path), {
     ...init,
@@ -42,11 +51,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
-    const detail =
-      (data && typeof data === "object" && "detail" in data
-        ? String((data as { detail: unknown }).detail)
-        : null) ?? `Errore ${res.status}`;
-    throw new ApiError(res.status, detail);
+    throw new ApiError(res.status, errorDetail(data) ?? `Errore ${res.status}`);
   }
 
   return data as T;

@@ -15,12 +15,17 @@ Web skeleton (12) is done: env check, metadata, security headers, preview cards
 generated from code.
 Themes and i18n (13) are done; the key `unofficial` is now `community`.
 Login, layout, navigation and PWA (14) are done, including `/menu`,
-`/impostazioni`, `/about` and the 404 page. The home page is a placeholder
-(`shared/layout/board-placeholder.tsx`, remove in 15). Screens were checked with
-a simulated session; the real OAuth login from the web is still to be tried.
+`/impostazioni`, `/about` and the 404 page. The real OAuth login from the web is
+still to be tried.
+Board (15) is done: feed, post page, comments, polls, live updates; tried end to
+end against the API on a throwaway database with two fake students. The event
+dialog (`features/events`) came along for the sidebar, so 16 only adds the
+events page. Live-event rules live in `features/board/live.ts`.
+To build a copy of `web/` for checks, call `node node_modules/next/dist/bin/next`
+directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
 Left for 17: notification bell and push prompt in `app-frame.tsx` (the install
 prompt takes an `onDone` so the two popups take turns).
-Next: web (15-18), docs (19).
+Next: web (16-18), docs (19).
 For the web port: content moved from `/github/*` to `/content/*`; status has no
 `configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
 push messages link to `/u/{login}` and `/post/{id}`.
