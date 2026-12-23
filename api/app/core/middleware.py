@@ -125,9 +125,11 @@ def register_middleware(app: FastAPI, settings: Settings) -> None:
         path = request.url.path
         if not (path.startswith("/content/") and path.endswith("/file")):
             response.headers.setdefault("X-Frame-Options", "DENY")
-        response.headers.setdefault(
-            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
-        )
+        # The interactive docs (development only) load scripts and styles.
+        if not (path == "/docs" and not settings.is_production):
+            response.headers.setdefault(
+                "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+            )
         if settings.is_production:
             response.headers.setdefault(
                 "Strict-Transport-Security", "max-age=63072000; includeSubDomains"

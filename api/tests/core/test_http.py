@@ -62,3 +62,10 @@ def test_limiter_sweeps_idle_keys():
     for i in range(300):
         limiter.check_key(f"k{i}")
     assert len(limiter._hits) < 300
+
+
+async def test_docs_page_can_load_its_scripts(anon):
+    resp = await anon.get("/docs")
+    assert resp.status_code == 200
+    assert "Content-Security-Policy" not in resp.headers
+    assert resp.headers["X-Frame-Options"] == "DENY"
