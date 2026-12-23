@@ -11,6 +11,8 @@ from . import __version__
 from .core.config import get_settings
 from .core.error_handlers import register_error_handlers
 from .core.middleware import register_middleware
+from .features.auth import router as auth
+from .features.users import router as users
 
 logger = logging.getLogger("app")
 if not logger.handlers:  # uvicorn only configures its own loggers
@@ -31,6 +33,8 @@ def create_app() -> FastAPI:
     )
     register_middleware(app, settings)
     register_error_handlers(app)
+    app.include_router(auth.router)
+    app.include_router(users.router)
 
     @app.get("/health", tags=["meta"])
     async def health() -> dict[str, str]:

@@ -8,10 +8,10 @@ description: Use when adding, porting or changing backend code in api/ (FastAPI 
 Code lives in `api/app/features/<name>/`: `router.py` (HTTP), `service.py`
 (rules and ownership), `models.py` (SQLAlchemy), `schemas.py` (Pydantic 2).
 
-1. Model; import it where Alembic collects models.
+1. Model; add it to `app/registry.py`.
 2. Schemas with bounded inputs. Never return ORM objects or secrets.
 3. Service: async, takes a session and the acting user, raises domain errors
-   from `core/errors.py`. No FastAPI imports.
+   from `app/core/errors.py`. No FastAPI imports.
 4. Router: register it in `app/main.py`; rate-limit writes and expensive reads.
 5. Tests in `api/tests/<name>/`: happy path, 401, another user's resource, 422.
 

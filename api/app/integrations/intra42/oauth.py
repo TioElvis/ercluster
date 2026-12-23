@@ -45,7 +45,10 @@ async def _send(method: str, url: str, **kwargs) -> dict:
         # 42's error bodies carry no secrets (e.g. {"error": "invalid_client"}).
         logger.warning("42 %s answered %s: %s", url, response.status_code, response.text[:300])
         raise IntraAuthRequired("42 rejected the request")
-    data = response.json()
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
     if not isinstance(data, dict):
         raise IntraAuthRequired("Unexpected answer from 42")
     return data

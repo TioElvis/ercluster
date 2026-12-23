@@ -28,6 +28,8 @@ from app.core.config import Settings  # noqa: E402
 
 Settings.model_config["env_file"] = None
 
+from dataclasses import dataclass  # noqa: E402
+
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
@@ -36,9 +38,10 @@ from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core import ratelimit  # noqa: E402
-from app.core.database import configure_engine  # noqa: E402
+from app.core.database import configure_engine, get_sessionmaker  # noqa: E402
+from app.features.auth.deps import get_current_user  # noqa: E402
 from app.main import create_app  # noqa: E402
-from app.registry import Base  # noqa: E402
+from app.registry import Base, User  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -76,4 +79,36 @@ async def anon():
         return body
 
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        yield c
+
+
+@pytest_asyncio.fixture
+async def users(engine) -> dict[str, User]:
+    async with get_sessionmaker()() as session:
+        people = [User(login="alice", display_name="Alice"), User(login="bob", display_name="Bob")]
+        session.add_all(people)
+        await session.commit()
+    return {person.login: person for person in people}
+
+
+@dataclass
+class AuthContext:
+    """Lets a test choose which seeded user is logged in."""
+
+    current: User
+
+
+@pytest_asyncio.fixture
+async def client(users):
+    """A client logged in as alice (change ``client.auth_ctx.current``)."""
+    app = create_app()
+    ctx = AuthContext(current=users["alice"])
+
+    async def _current_user() -> User:
+        async with get_sessionmaker()() as session:
+            return await session.get(User, ctx.current.id)
+
+    app.dependency_overrides[get_current_user] = _current_user
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        c.auth_ctx = ctx  # type: ignore[attr-defined]
         yield c

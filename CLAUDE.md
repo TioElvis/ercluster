@@ -32,7 +32,9 @@ web/src/styles/         globals.css, themes/
 - No `42` in URL paths: login is `/auth/login`, the OAuth callback is
   `/auth/callback`.
 - Features depend on `core` and `integrations`; one feature reaches another only
-  through its service. Services never import FastAPI.
+  through its service (routers also use the gate in `features/auth/deps.py`).
+  Services never import FastAPI.
+- Every model is listed in `app/registry.py`.
 - No roles: authorization is by ownership, enforced on the server.
 - The 42 API is reached only through `integrations/intra42/`, using the `42api`
   package from PyPI (no vendored copy).
