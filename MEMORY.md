@@ -11,7 +11,9 @@ Events (7) are done (never tried against the real 42).
 Students, leaderboards, profiles and follows (8) are done.
 Notifications and push (9) are done.
 Content (10) is done: the whole API is ported.
-Next: web (12-18), docs (19).
+Web skeleton (12) is done: env check, metadata, security headers, preview cards
+generated from code. The home page is a placeholder.
+Next: themes and i18n (13), web (14-18), docs (19).
 For the web port: content moved from `/github/*` to `/content/*`; status has no
 `configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
 push messages link to `/u/{login}` and `/post/{id}`.
