@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   // The favicon is src/app/favicon.ico, which Next links by itself.
   icons: { apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: SITE_NAME },
-  keywords: [SITE_NAME, "community Roma", "42 Roma", "eventi 42 Roma", "peer learning"],
+  keywords: [SITE_NAME, "community Roma", "eventi Roma", "peer learning"],
   openGraph: {
     type: "website",
     locale: "it_IT",

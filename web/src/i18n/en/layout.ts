@@ -17,7 +17,7 @@ export const layout: typeof it = {
     archivio: "Archive",
   },
   brand: { subtitle: "we are a community from Rome", home: "ercluster: back to the Board" },
-  ribbon: { headline: "✦ WE ARE A COMMUNITY FROM ROME • 42 ROMA STUDENTS" },
+  ribbon: { headline: "✦ WE ARE A COMMUNITY FROM ROME" },
   hero: {
     title: "HELLO, WORLD",
     subtitle: "All roads lead to 42.",
@@ -38,7 +38,7 @@ export const layout: typeof it = {
   sidebar: {
     pinnedLabel: "PINNED MESSAGE",
     pinnedBody:
-      "Hey everyone! Welcome to the 42 Roma portal — code, peer learning and a beer after the push. We are a community from Rome.",
+      "Hey everyone! Welcome to the ercluster portal — code, peer learning and a beer after the push. We are a community from Rome.",
     eventsBar: "UPCOMING.EXE",
     eventsFailed: "Events not available right now.",
     eventsEmpty: "No events in sight. Don't worry, something's cooking.",

@@ -30,7 +30,7 @@ export const leaderboards: typeof it = {
       followers: "Who has the most followers here.",
       daje: "Who received the most “Daje!” on their posts (your own likes don't count).",
       wallet: "Who has the most wallet points on 42.",
-      cluster: "Who spends the most time in the cluster, since the first day of 42 Roma.",
+      cluster: "Who spends the most time in the cluster, since the first day of the campus.",
     },
     preparing: "Gathering data from 42, one moment",
     empty: "Nobody on the board yet.",

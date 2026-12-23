@@ -24,7 +24,7 @@ USER_AGENT = (
 # Logins are interpolated into URL paths: allow nothing else.
 LOGIN_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 
-# Cluster time is counted from before 42 Roma opened, i.e. from its first day.
+# Cluster time is counted from before the Rome campus opened, i.e. from its first day.
 CLUSTER_SINCE = date(2020, 1, 1)
 
 

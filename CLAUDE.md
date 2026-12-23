@@ -1,6 +1,6 @@
 # ercluster: project rules
 
-Web app of a student community in Rome (42 Roma campus). Monorepo: FastAPI
+Web app of a student community in Rome. Monorepo: FastAPI
 backend (`api/`), Next.js frontend (`web/`), design references (`assets/`).
 
 It is a reorganized rewrite of `~/Projects/42-studenti`, which is read-only

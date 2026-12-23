@@ -1,6 +1,6 @@
 # ercluster
 
-The web app of a student community in Rome (42 Roma campus): *code, peer learning
+The web app of a student community in Rome: *code, peer learning
 and a beer after the push.* The UI defaults to Italian with Roman slang
 (*romanesco*) and can be switched to English. Login is **42 OAuth2**, open to
 students of one campus only. There are no admin roles.

@@ -3,7 +3,7 @@ import type { staff as it } from "../it/staff";
 export const staff: typeof it = {
   staff: {
     label: "Write to the staff",
-    desc: "Email the 42 Roma staff: ideas, reports and questions.",
+    desc: "Email the campus staff: ideas, reports and questions.",
     bar: "CONTACT STAFF.EXE",
     channel: "#staff channel · coming soon",
     catSuggestion: "Suggestion",

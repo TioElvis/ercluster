@@ -10,6 +10,6 @@ export const auth: typeof it = {
     errState: "Session expired or suspicious. Try signing in again.",
     errOauth: "Don't panic! Signing in with 42 went wrong.",
     errDenied: "You declined 42. Try again whenever you like.",
-    errCampus: "This portal is for 42 Roma students only. Sorry!",
+    errCampus: "This portal is for students of the Rome campus only. Sorry!",
   },
 };

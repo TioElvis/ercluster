@@ -93,7 +93,7 @@ export function EventDetailModal({
                 </span>
               </InfoRow>
               {time && <InfoRow icon={Clock}>{time}</InfoRow>}
-              <InfoRow icon={MapPin}>{event.location ?? "42 Roma"}</InfoRow>
+              <InfoRow icon={MapPin}>{event.location ?? "Roma"}</InfoRow>
               {event.kind && (
                 <InfoRow icon={Tag}>
                   <span className="capitalize">{event.kind}</span>

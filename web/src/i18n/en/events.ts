@@ -3,7 +3,7 @@ import type { events as it } from "../it/events";
 export const events: typeof it = {
   eventi: {
     label: "See you in Rome",
-    desc: "The official 42 Roma campus events, fresh from the Intra.",
+    desc: "The official campus events, fresh from the Intra.",
     error: "Don't panic! Events aren't available right now.",
     emptyTitle: "No events scheduled.",
     emptyHint: "No worries, something will come up sooner or later.",

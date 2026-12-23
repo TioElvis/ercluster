@@ -68,7 +68,7 @@ export function UpcomingEvents() {
                   {ev.name ?? t("sidebar.eventFallback")}
                 </div>
                 <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                  {ev.location ?? "42 Roma"}
+                  {ev.location ?? "Roma"}
                 </div>
               </div>
             </button>

@@ -28,7 +28,7 @@ export const leaderboards = {
       followers: "Chi ha più follower qua dentro.",
       daje: "Chi ha ricevuto più «Daje!» sui suoi post (i tuoi like ai tuoi post nun contano).",
       wallet: "Chi ha più wallet points su 42.",
-      cluster: "Chi passa più tempo ner cluster, dar primo giorno de 42 Roma.",
+      cluster: "Chi passa più tempo ner cluster, dar primo giorno der campus.",
     },
     preparing: "Sto raccoglienno i dati da 42, n'attimo",
     empty: "Ancora nessuno in classifica.",

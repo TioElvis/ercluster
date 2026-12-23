@@ -1,7 +1,7 @@
 export const staff = {
   staff: {
     label: "Scrivi allo staff",
-    desc: "Scrivi via mail allo staff de 42 Roma: idee, segnalazioni e domande.",
+    desc: "Scrivi via mail allo staff der campus: idee, segnalazioni e domande.",
     bar: "CONTATTA STAFF.EXE",
     channel: "canale #staff · in arrivo",
     catSuggestion: "Suggerimento",

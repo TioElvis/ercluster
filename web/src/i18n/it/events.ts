@@ -1,7 +1,7 @@
 export const events = {
   eventi: {
     label: "Ci vediamo a Roma",
-    desc: "Gli eventi ufficiali del campus 42 Roma, presi fresco fresco dall'Intra.",
+    desc: "Gli eventi ufficiali del campus, presi fresco fresco dall'Intra.",
     error: "Aò, 'nte impanicà! Gli eventi non so' disponibili proprio mo'.",
     emptyTitle: "Nessun evento in programma.",
     emptyHint: "Tranquillo regà, prima o poi se combina quarcosa.",

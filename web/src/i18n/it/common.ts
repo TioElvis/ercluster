@@ -30,7 +30,7 @@ export const common = {
     barSub: "errore di sistema",
     title: "Pagina nun trovata",
     body: "Aò, 'sta pagina nun esiste — o s'è persa pe' strada ner cluster. Forse hai sbajato URL o er link è vecchio.",
-    term1: "C:\\42ROMA> cd %pagina_richiesta%",
+    term1: "C:\\ERCLUSTER> cd %pagina_richiesta%",
     term2: "! Percorso non trovato — exit 404",
     home: "Torna a 'a Bacheca",
     events: "Vai agli Eventi",

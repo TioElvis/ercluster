@@ -1,7 +1,7 @@
 export const students = {
   students: {
     label: "Studenti",
-    desc: "Trova gli altri studenti de 42 Roma.",
+    desc: "Trova gli altri studenti.",
     bar: "STUDENTI.EXE",
     placeholder: "Cerca pe' login o nome…",
     hint: "Chi nun usa ancora l'app lo trovi lo stesso: Invio apre er login esatto.",

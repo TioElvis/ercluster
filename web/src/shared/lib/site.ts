@@ -3,7 +3,7 @@ import { SITE_URL } from "./env";
 export const SITE_NAME = "ercluster";
 export const SITE_TITLE = "ercluster — Siamo una community di Roma";
 export const SITE_DESCRIPTION =
-  "Siamo una community di Roma: la Bacheca, eventi e club degli studenti di 42 Roma. Codice, peer learning e 'na birra dopo er push.";
+  "Siamo una community di Roma: la Bacheca, eventi e club degli studenti. Codice, peer learning e 'na birra dopo er push.";
 
 /** The domain as shown on the preview cards. */
 export const SITE_HOST = new URL(SITE_URL).host;

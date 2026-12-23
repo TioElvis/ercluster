@@ -32,7 +32,7 @@ export const common: typeof it = {
     barSub: "system error",
     title: "Page not found",
     body: "This page doesn't exist — or it got lost somewhere in the cluster. Maybe the URL is wrong or the link is old.",
-    term1: "C:\\42ROMA> cd %requested_page%",
+    term1: "C:\\ERCLUSTER> cd %requested_page%",
     term2: "! Path not found — exit 404",
     home: "Back to the Board",
     events: "Go to Events",

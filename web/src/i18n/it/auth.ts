@@ -8,6 +8,6 @@ export const auth = {
     errState: "Sessione scaduta o sospetta. Riprova a entrà, va'.",
     errOauth: "Aò, 'nte impanicà! Il login co' 42 è annato storto.",
     errDenied: "Hai detto de no a 42. Quando vòi, riprova.",
-    errCampus: "Sto portale è solo pe' li studenti de 42 Roma. Mi dispiace, regà!",
+    errCampus: "Sto portale è solo pe' li studenti der campus de Roma. Mi dispiace, regà!",
   },
 };

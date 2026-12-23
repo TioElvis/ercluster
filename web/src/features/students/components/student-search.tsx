@@ -97,7 +97,7 @@ export function StudentSearch() {
     }
   }
 
-  // App students first, then (on the first page) 42 Roma students not on the app.
+  // App students first, then (on the first page) campus students not on the app.
   const rows: StudentPreview[] = [
     ...(data?.items.map((u) => ({
       login: u.login,

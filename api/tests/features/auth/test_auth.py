@@ -19,7 +19,7 @@ API = "https://api.intra.42.fr"
 ME = {
     "id": 2001,
     "login": "rspqr",
-    "email": "rspqr@student.42roma.it",
+    "email": "rspqr@student.example.test",
     "displayname": "Romolo SPQR",
     "image": {"link": "https://cdn.intra.42.fr/users/rspqr.jpg"},
     "campus": [{"id": 61, "name": "Roma"}],

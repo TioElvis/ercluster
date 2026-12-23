@@ -15,7 +15,7 @@ export const layout = {
     archivio: "Archivio",
   },
   brand: { subtitle: "siamo una community di Roma", home: "ercluster: torna in Bacheca" },
-  ribbon: { headline: "✦ SIAMO UNA COMMUNITY DI ROMA • STUDENTI DI 42 ROMA" },
+  ribbon: { headline: "✦ SIAMO UNA COMMUNITY DI ROMA" },
   hero: {
     title: "CIAO, MONDO",
     subtitle: "Tutte le strade portano a 42.",
@@ -36,7 +36,7 @@ export const layout = {
   sidebar: {
     pinnedLabel: "MESSAGGIO FISSATO",
     pinnedBody:
-      "Bella regà! Benvenuti nel portale di 42 Roma — codice, peer learning e 'na birra dopo er push. Siamo una community di Roma.",
+      "Bella regà! Benvenuti nel portale di ercluster — codice, peer learning e 'na birra dopo er push. Siamo una community di Roma.",
     eventsBar: "PROSSIMAMENTE.EXE",
     eventsFailed: "Eventi non disponibili proprio mo'.",
     eventsEmpty: "Nessun evento in vista. Tranquillo, qualcosa bolle.",
