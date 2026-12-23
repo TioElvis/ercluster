@@ -12,7 +12,6 @@ export const board = {
     filtersBar: "FILTRI.EXE",
     noResultsTitle: "Nessun risultato.",
     noResultsHint: "Prova co' n'artra parola, o togli quarche filtro.",
-    emptyHintComunita: "Ancora nessun evento della comunità. Creane uno dalla Bacheca → tipo «Sondaggio»!",
     endOfFeed: "— fine della bacheca, regà —",
     deleteTitle: "Eliminà er messaggio?",
     deleteDesc: "Sicuro de voler cancellà sto messaggio? Nun se torna indietro.",
@@ -20,8 +19,8 @@ export const board = {
     deleteCancel: "Lascia sta'",
   },
   post: {
-    sondaggioBadge: "Sondaggio",
-    sondaggioTitle: "Sondaggio con lista presenze",
+    pollBadge: "Sondaggio",
+    pollTitle: "Sondaggio con lista presenze",
     share: "Condividi",
     shareCopied: "Link copiato, mannalo 'n giro!",
   },
@@ -45,7 +44,7 @@ export const board = {
     submitReply: "Rispondi",
     errSend: "Commento non inviato.",
   },
-  sondaggio: {
+  pollBox: {
     bar: "SONDAGGIO · chi ce sta?",
     participants: "partecipanti",
     full: "Al completo",
@@ -71,8 +70,8 @@ export const board = {
     barEdit: "MODIFICA MESSAGGIO.EXE",
     typeLabel: "Tipo",
     typePost: "Messaggio",
-    typeSondaggio: "Sondaggio (chi ce sta?)",
-    typeSondaggioTitle: "Aggiunge una lista presenze (Ci sto!)",
+    typePoll: "Sondaggio (chi ce sta?)",
+    typePollTitle: "Aggiunge una lista presenze (Ci sto!)",
     titleLabel: "Titolo",
     titlePlaceholder: "Un titolo corto…",
     msgLabel: "Messaggio (facoltativo)",

@@ -80,7 +80,7 @@ export function CommunityEvents({
               <div className="truncate font-mono text-[11px] text-[var(--text-muted)]">
                 {isOptions ? (
                   <>
-                    {votes} {t("sondaggio.votesWord")}
+                    {votes} {t("pollBox.votesWord")}
                   </>
                 ) : (
                   <>

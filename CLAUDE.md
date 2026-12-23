@@ -4,7 +4,7 @@ Web app of a student community in Rome (42 Roma campus). Monorepo: FastAPI
 backend (`api/`), Next.js frontend (`web/`), design references (`assets/`).
 
 It is a reorganized rewrite of `~/Projects/42-studenti`, which is read-only
-reference material. The port is in progress: parts of the layout do not exist yet.
+reference material. The port is complete.
 
 The app presents itself as a community from Rome ("Siamo una community di Roma").
 

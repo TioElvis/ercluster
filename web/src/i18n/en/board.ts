@@ -14,7 +14,6 @@ export const board: typeof it = {
     filtersBar: "FILTERS.EXE",
     noResultsTitle: "No results.",
     noResultsHint: "Try another word, or remove some filters.",
-    emptyHintComunita: "No community events yet. Create one from the Board → type «Poll»!",
     endOfFeed: "— that's the whole board —",
     deleteTitle: "Delete the message?",
     deleteDesc: "Sure you want to delete this message? There's no going back.",
@@ -22,8 +21,8 @@ export const board: typeof it = {
     deleteCancel: "Keep it",
   },
   post: {
-    sondaggioBadge: "Poll",
-    sondaggioTitle: "Poll with an attendance list",
+    pollBadge: "Poll",
+    pollTitle: "Poll with an attendance list",
     share: "Share",
     shareCopied: "Link copied!",
   },
@@ -47,7 +46,7 @@ export const board: typeof it = {
     submitReply: "Reply",
     errSend: "Comment not sent.",
   },
-  sondaggio: {
+  pollBox: {
     bar: "POLL · who's in?",
     participants: "participants",
     full: "Full",
@@ -73,8 +72,8 @@ export const board: typeof it = {
     barEdit: "EDIT MESSAGE.EXE",
     typeLabel: "Type",
     typePost: "Message",
-    typeSondaggio: "Poll (who's in?)",
-    typeSondaggioTitle: "Adds an attendance list (I'm in!)",
+    typePoll: "Poll (who's in?)",
+    typePollTitle: "Adds an attendance list (I'm in!)",
     titleLabel: "Title",
     titlePlaceholder: "A short title…",
     msgLabel: "Message (optional)",

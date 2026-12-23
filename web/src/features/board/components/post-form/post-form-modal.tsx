@@ -142,10 +142,10 @@ export function PostFormModal({
                   type="button"
                   onClick={() => setPostType("poll")}
                   aria-pressed={isPoll}
-                  title={t("postForm.typeSondaggioTitle")}
+                  title={t("postForm.typePollTitle")}
                   className={chipClass(isPoll)}
                 >
-                  {t("postForm.typeSondaggio")}
+                  {t("postForm.typePoll")}
                 </button>
               </div>
             </div>

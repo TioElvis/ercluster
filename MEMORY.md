@@ -1,42 +1,21 @@
 # ercluster: memory
 
-Port of `~/Projects/42-studenti`, one commit per step, stopping after each.
-Baseline of the old project: 264 API tests; web typecheck, lint and build clean.
+The port of `~/Projects/42-studenti` is complete (19 steps, one commit each).
 
-Done: skeleton (1), API core (2), 42 integration (3), whole database schema and
-initial migration (planned as 11), login and users (4).
-Posts, comments, likes and search (5) are done.
-Polls, attendance and realtime (6) are done.
-Events (7) are done (never tried against the real 42).
-Students, leaderboards, profiles and follows (8) are done.
-Notifications and push (9) are done.
-Content (10) is done: the whole API is ported.
-Web skeleton (12) is done: env check, metadata, security headers, preview cards
-generated from code.
-Themes and i18n (13) are done; the key `unofficial` is now `community`.
-Login, layout, navigation and PWA (14) are done, including `/menu`,
-`/impostazioni`, `/about` and the 404 page. The real OAuth login from the web is
-still to be tried.
-Board (15) is done: feed, post page, comments, polls, live updates; tried end to
-end against the API on a throwaway database with two fake students. The event
-dialog (`features/events`) came along for the sidebar, so 16 only adds the
-events page. Live-event rules live in `features/board/live.ts`.
-Events, students, leaderboards and profiles (16) are done, tried end to end with
-the 42 calls faked; never tried against the real 42.
-To build a copy of `web/` for checks, call `node node_modules/next/dist/bin/next`
-directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
-Notifications and push (17) are done; push tried with a faked browser
-subscription and faked sending, never with a real push service.
-Open: events could be refreshed in the background and sign-ups answered from the
-database (proposed; the user chose to leave it as it is for now).
-Materiale, Archivio, Staff and Club (18) are done, tried end to end with an
-in-memory fake GitHub; the PDF view and the real repository never tried. The web
-is fully ported.
-Next: docs and final check (19).
-Migration and tests verified on PostgreSQL 18 (also run them there after database
-changes: see CLAUDE.md).
+## Never tried for real
+- OAuth login from the web.
+- 42 calls (events, sign-up, profiles, stats): faked in tests.
+- Push through a real push service.
+- The real content repository (in-memory fake GitHub) and the inline PDF view.
+
+## Notes for checks
+- To build a copy of `web/`, call `node node_modules/next/dist/bin/next`
+  directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
+- After database changes, run the tests on PostgreSQL too (see CLAUDE.md).
 
 ## Open points
+- **Events:** could be refreshed in the background and sign-ups answered from the
+  database (proposed; the user chose to leave it as it is for now).
 - **Cloudflare:** `42api` 0.1.6 sends httpx's default User-Agent, which
   api.intra.42.fr may reject with 403 from datacenter IPs. Events, profiles,
   stats and sign-up go through it; OAuth uses our own User-Agent and is fine.

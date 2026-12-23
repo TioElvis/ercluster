@@ -7,7 +7,6 @@ export const layout = {
     about: "Info",
     post: "Messaggio",
     bacheca: "Bacheca",
-    comunita: "Comunità",
     eventi: "Eventi",
     studenti: "Studenti",
     club: "Club",
@@ -51,9 +50,5 @@ export const layout = {
     openPost: "Apri {name}",
     eventFallback: "evento",
     pollFallback: "sondaggio",
-  },
-  comunita: {
-    label: "Comunità",
-    desc: "Eventi non ufficiali der campus: i sondaggi co' 'a lista de chi ce sta.",
   },
 };

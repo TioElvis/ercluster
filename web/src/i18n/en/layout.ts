@@ -9,7 +9,6 @@ export const layout: typeof it = {
     about: "About",
     post: "Message",
     bacheca: "Board",
-    comunita: "Community",
     eventi: "Events",
     studenti: "Students",
     club: "Clubs",
@@ -53,9 +52,5 @@ export const layout: typeof it = {
     openPost: "Open {name}",
     eventFallback: "event",
     pollFallback: "poll",
-  },
-  comunita: {
-    label: "Community",
-    desc: "The campus's unofficial events: the polls with the list of who's in.",
   },
 };

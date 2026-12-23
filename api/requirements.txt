@@ -1,4 +1,5 @@
 # ercluster API: pinned top-level dependencies (Python 3.11+).
+# Full transitive lock: requirements.lock (pip freeze). Update both together.
 # --- Web ---
 fastapi==0.165.0
 # Pinned: 1.46.0 breaks FastAPI's logger call (every request returns 500).

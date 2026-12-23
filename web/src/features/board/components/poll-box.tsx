@@ -34,7 +34,7 @@ export function PollBox({
 
       <div className="window retro-shadow-sm">
         <div className="window-bar">
-          <span>{t("sondaggio.bar")}</span>
+          <span>{t("pollBox.bar")}</span>
         </div>
         {post.poll_mode === "options" ? (
           <OptionsPoll post={post} onPollChange={onPollChange} />
@@ -67,8 +67,8 @@ function AttendanceControls({
   const full = post.rsvp_full;
   const capacity =
     post.max_participants == null
-      ? `${post.rsvp_count} ${t("sondaggio.participants")}`
-      : `${post.rsvp_count}/${post.max_participants} ${t("sondaggio.participants")}`;
+      ? `${post.rsvp_count} ${t("pollBox.participants")}`
+      : `${post.rsvp_count}/${post.max_participants} ${t("pollBox.participants")}`;
 
   async function toggle(e: React.MouseEvent) {
     e.stopPropagation();
@@ -81,10 +81,10 @@ function AttendanceControls({
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 409
-          ? t("sondaggio.errFull")
+          ? t("pollBox.errFull")
           : err instanceof ApiError
             ? err.message
-            : t("sondaggio.errGeneric"),
+            : t("pollBox.errGeneric"),
       );
     } finally {
       setBusy(false);
@@ -115,15 +115,15 @@ function AttendanceControls({
           className={cn("group min-w-28 justify-center", busy && "opacity-70")}
         >
           {full && !joined ? (
-            t("sondaggio.full")
+            t("pollBox.full")
           ) : joined ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              <span className="group-hover:hidden">{t("sondaggio.join")}</span>
-              <span className="hidden group-hover:inline">{t("sondaggio.leave")}</span>
+              <span className="group-hover:hidden">{t("pollBox.join")}</span>
+              <span className="hidden group-hover:inline">{t("pollBox.leave")}</span>
             </>
           ) : (
-            t("sondaggio.join")
+            t("pollBox.join")
           )}
         </Button>
       </div>
@@ -158,7 +158,7 @@ function OptionsPoll({
       const state = await boardApi.votePoll(post.id, optionId);
       onPollChange(post.id, state.options);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("sondaggio.voteError"));
+      setError(err instanceof ApiError ? err.message : t("pollBox.voteError"));
     } finally {
       setBusy(false);
     }
@@ -167,7 +167,7 @@ function OptionsPoll({
   return (
     <div className="flex flex-col gap-2 p-3">
       <p className="font-mono text-[11px] text-[var(--text-muted)]">
-        {post.poll_multi ? t("sondaggio.multi") : t("sondaggio.single")}
+        {post.poll_multi ? t("pollBox.multi") : t("pollBox.single")}
       </p>
       {post.poll_options.map((o) => {
         const pct = total > 0 ? Math.round((o.vote_count / total) * 100) : 0;
@@ -216,7 +216,7 @@ function OptionsPoll({
         );
       })}
       <p className="font-mono text-[11px] text-[var(--text-muted)]">
-        {total} {t("sondaggio.votesWord")}
+        {total} {t("pollBox.votesWord")}
       </p>
       {error && (
         <p className="font-mono text-xs text-[var(--primary)]" role="alert">
