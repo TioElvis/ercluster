@@ -5,12 +5,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, or_, select
+from sqlalchemy import ColumnElement, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core import crypto
 from ...core.config import Settings
-from ...core.search import LIKE_ESCAPE
+from ...core.search import LIKE_ESCAPE, like_pattern
 from ...integrations.intra42 import oauth
 from ...integrations.intra42.errors import IntraAuthRequired
 from ...integrations.intra42.types import Me, TokenBundle
@@ -31,6 +31,45 @@ def name_matches(pattern: str) -> ColumnElement[bool]:
 
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
     return await session.get(User, user_id)
+
+
+async def get_by_login(session: AsyncSession, login: str) -> User | None:
+    return await session.scalar(select(User).where(User.login == login))
+
+
+async def by_ids(session: AsyncSession, user_ids: list[UUID]) -> list[User]:
+    return list(await session.scalars(select(User).where(User.id.in_(user_ids))))
+
+
+async def search(session: AsyncSession, q: str, limit: int) -> list[User]:
+    """Students by login or name; nothing for a query too short to search."""
+    pattern = like_pattern(q)
+    if pattern is None:
+        return []
+    query = select(User).where(name_matches(pattern)).order_by(User.login).limit(limit)
+    return list(await session.scalars(query))
+
+
+async def directory_page(
+    session: AsyncSession, q: str, page: int, page_size: int
+) -> tuple[list[User], int, int, int]:
+    """``(students, total, page, pages)``, by login. A short ``q`` lists everyone;
+    ``page`` is clamped to the last one, so a stale number still shows something."""
+    query = select(User)
+    if (pattern := like_pattern(q)) is not None:
+        query = query.where(name_matches(pattern))
+    total = await session.scalar(select(func.count()).select_from(query.subquery())) or 0
+    pages = max(1, -(-total // page_size))
+    page = min(max(1, page), pages)
+    rows = await session.scalars(
+        query.order_by(User.login).offset((page - 1) * page_size).limit(page_size)
+    )
+    return list(rows), total, page, pages
+
+
+async def recently_updated(session: AsyncSession, limit: int) -> list[User]:
+    query = select(User).order_by(User.updated_at.desc(), User.id).limit(limit)
+    return list(await session.scalars(query))
 
 
 async def funny_avatars(session: AsyncSession, logins: list[str]) -> dict[str, str]:

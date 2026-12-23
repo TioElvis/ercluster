@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 
-from ...core.deps import SessionDep, SettingsDep
+from ...core.deps import SessionDep, SettingsDep, per_app
 from ...integrations.intra42.errors import (
     IntraApiError,
     IntraAuthRequired,
@@ -23,15 +23,7 @@ router = APIRouter(prefix="/events", tags=["events"])
 _FEED_DOWN = "Aò, 'nte impanicà! Gli eventi non so' disponibili proprio mo'."
 
 
-def events_provider(request: Request, settings: SettingsDep) -> IntraEvents:
-    """One per application, so that its cache is shared by all requests."""
-    state = request.app.state
-    if not hasattr(state, "intra_events"):
-        state.intra_events = IntraEvents(settings)
-    return state.intra_events
-
-
-Provider = Annotated[IntraEvents, Depends(events_provider)]
+Provider = Annotated[IntraEvents, Depends(per_app(IntraEvents))]
 
 
 def _private_cache(response: Response, settings: SettingsDep) -> None:

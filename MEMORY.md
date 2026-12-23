@@ -8,8 +8,9 @@ initial migration (planned as 11), login and users (4).
 Posts, comments, likes and search (5) are done.
 Polls, attendance and realtime (6) are done.
 Events (7) are done (never tried against the real 42).
-Next: other features (8-10), web (12-18), docs (19).
-Still to hook into the post and comment routes: notifications and push (9).
+Students, leaderboards, profiles and follows (8) are done.
+Next: notifications and push (9), content (10), web (12-18), docs (19).
+Still to hook into the post, comment and follow routes: notifications and push (9).
 For the web port: post type is `poll` (was `sondaggio`); live events carry no
 viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
 On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
@@ -24,3 +25,5 @@ changes: see CLAUDE.md).
   api.intra.42.fr may reject with 403 from datacenter IPs. Events, profiles,
   stats and sign-up go through it; OAuth uses our own User-Agent and is fine.
   Solve before deploying.
+- **42 quota:** `GET /profile/{login}` has no rate limit (as in the old app), and
+  every new login costs two 42 calls.
