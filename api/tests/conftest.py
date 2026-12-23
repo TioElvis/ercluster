@@ -31,9 +31,14 @@ Settings.model_config["env_file"] = None
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
+from sqlalchemy import event  # noqa: E402
+from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
+from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core import ratelimit  # noqa: E402
+from app.core.database import configure_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.registry import Base  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -41,6 +46,24 @@ def _reset_rate_limits():
     """Limits are keyed by user id / IP, which repeat across tests."""
     for limiter in ratelimit.ALL_LIMITERS:
         limiter.reset()
+
+
+@pytest_asyncio.fixture
+async def engine():
+    """An in-memory database with every table and foreign keys enforced."""
+    eng = create_async_engine(
+        "sqlite+aiosqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    event.listen(
+        eng.sync_engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON")
+    )
+    configure_engine(eng)
+    async with eng.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield eng
+    await eng.dispose()
 
 
 @pytest_asyncio.fixture
