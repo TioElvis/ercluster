@@ -13,6 +13,11 @@ The port of `~/Projects/42-studenti` is complete (19 steps, one commit each).
   directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
 - After database changes, run the tests on PostgreSQL too (see CLAUDE.md).
 
+## Old data
+Copied on 2026-12-23 with `api/scripts/import_old_data.py` (all rows verified).
+The old app was still the live one: run the script again when switching over. It
+only adds new rows; edits and deletions made on the old side are not carried.
+
 ## Open points
 - **Events:** could be refreshed in the background and sign-ups answered from the
   database (proposed; the user chose to leave it as it is for now).
@@ -38,7 +43,7 @@ Bella regà!
 Che cambia:
 • Nome novo: ercluster
 • Indirizzo novo: https://ercluster.it
-• Se riparte da zero: rientrate co' "Accedi con 42". Post, commenti e follow der vecchio sito nun ce stanno più, e li vecchi link nun funzionano.
+• Post, commenti e follow ve li ritrovate: basta rientrà co' "Accedi con 42"
 • Se avevate l'app sur telefono, cancellate quella vecchia e installate la nova da ercluster.it
 • Le notifiche vanno riattivate
 • Sotto er cofano avemo rimesso in ordine tutto er codice
