@@ -11,6 +11,8 @@ Next: events (7), other features (8-10), web (12-18), docs (19).
 Still to hook into the post and comment routes: notifications and push (9).
 For the web port: post type is `poll` (was `sondaggio`); live events carry no
 viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
+On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
+replace the card if the live echo arrived first.
 The migration has not been run on a real PostgreSQL yet.
 
 ## Open points
