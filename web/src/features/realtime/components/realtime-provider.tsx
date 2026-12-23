@@ -90,16 +90,32 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
       retryTimer = setTimeout(connect, delay);
     };
 
+    const disconnect = () => {
+      if (retryTimer) clearTimeout(retryTimer);
+      if (!socket) return;
+      socket.onclose = null; // closed on purpose: don't reconnect
+      try {
+        socket.close();
+      } catch {
+        /* ignore */
+      }
+    };
+
+    // A page kept for "back" would hold its socket open, and the server only
+    // accepts a few per student.
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) connect();
+    };
+    window.addEventListener("pagehide", disconnect);
+    window.addEventListener("pageshow", onShow);
+
     connect();
 
     return () => {
       disposed = true;
-      if (retryTimer) clearTimeout(retryTimer);
-      try {
-        socket?.close();
-      } catch {
-        /* ignore */
-      }
+      window.removeEventListener("pagehide", disconnect);
+      window.removeEventListener("pageshow", onShow);
+      disconnect();
     };
   }, [status]);
 

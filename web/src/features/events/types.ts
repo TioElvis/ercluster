@@ -24,3 +24,9 @@ export interface InterestState {
   interested: boolean;
   interest_count: number;
 }
+
+/** Live sign-up count of an event. */
+export interface EventInterestEvent {
+  type: "event.interest";
+  data: { event_id: number; interest_count: number };
+}

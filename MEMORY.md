@@ -21,11 +21,13 @@ Board (15) is done: feed, post page, comments, polls, live updates; tried end to
 end against the API on a throwaway database with two fake students. The event
 dialog (`features/events`) came along for the sidebar, so 16 only adds the
 events page. Live-event rules live in `features/board/live.ts`.
+Events, students, leaderboards and profiles (16) are done, tried end to end with
+the 42 calls faked; never tried against the real 42.
 To build a copy of `web/` for checks, call `node node_modules/next/dist/bin/next`
 directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
 Left for 17: notification bell and push prompt in `app-frame.tsx` (the install
 prompt takes an `onDone` so the two popups take turns).
-Next: web (16-18), docs (19).
+Next: web (17-18), docs (19).
 For the web port: content moved from `/github/*` to `/content/*`; status has no
 `configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
 push messages link to `/u/{login}` and `/post/{id}`.
@@ -45,3 +47,26 @@ changes: see CLAUDE.md).
   Solve before deploying.
 - **42 quota:** `GET /profile/{login}` has no rate limit (as in the old app), and
   every new login costs two 42 calls.
+
+## Reminder for the user (asked 2026-12-23)
+
+At the end of the port, remind them to publish this on the board (category
+`off_topic`), only once ercluster.it is online with the whole site.
+
+Title: `Se chiamamo ercluster: nome novo, casa nova`
+
+```
+Bella regà!
+
+42 Studenti cambia nome: da mo' semo ercluster. Siamo una community di Roma.
+
+Che cambia:
+• Nome novo: ercluster
+• Indirizzo novo: https://ercluster.it
+• Se riparte da zero: rientrate co' "Accedi con 42". Post, commenti e follow der vecchio sito nun ce stanno più, e li vecchi link nun funzionano.
+• Se avevate l'app sur telefono, cancellate quella vecchia e installate la nova da ercluster.it
+• Le notifiche vanno riattivate
+• Sotto er cofano avemo rimesso in ordine tutto er codice
+
+Se qualcosa nun va, scrivetelo qua sotto. Daje!
+```
