@@ -12,7 +12,7 @@ TEST_ENV = {
     "FRONTEND_URL": "http://localhost:3000",
     "FORTY_TWO_UID": "test-uid",
     "FORTY_TWO_SECRET": "test-secret",
-    "FORTY_TWO_CALLBACK_URL": "http://localhost:9000/auth/42/callback",
+    "FORTY_TWO_CALLBACK_URL": "http://localhost:9000/auth/callback",
     "FORTY_TWO_CAMPUS_ID": "61",
     "JWT_SECRET": "test-secret-key-not-for-production-use-only",
     "TOKEN_ENCRYPTION_KEY": Fernet.generate_key().decode(),

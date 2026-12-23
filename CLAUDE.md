@@ -29,6 +29,8 @@ web/src/styles/         globals.css, themes/
 ```
 
 ## Rules
+- No `42` in URL paths: login is `/auth/login`, the OAuth callback is
+  `/auth/callback`.
 - Features depend on `core` and `integrations`; one feature reaches another only
   through its service. Services never import FastAPI.
 - No roles: authorization is by ownership, enforced on the server.
