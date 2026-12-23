@@ -9,9 +9,10 @@ Posts, comments, likes and search (5) are done.
 Polls, attendance and realtime (6) are done.
 Events (7) are done (never tried against the real 42).
 Students, leaderboards, profiles and follows (8) are done.
-Next: notifications and push (9), content (10), web (12-18), docs (19).
-Still to hook into the post, comment and follow routes: notifications and push (9).
-For the web port: post type is `poll` (was `sondaggio`); live events carry no
+Notifications and push (9) are done.
+Next: content (10), web (12-18), docs (19).
+For the web port: push messages link to `/u/{login}` and `/post/{id}`.
+post type is `poll` (was `sondaggio`); live events carry no
 viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
 On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
 replace the card if the live echo arrived first.

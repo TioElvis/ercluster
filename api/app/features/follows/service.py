@@ -43,6 +43,11 @@ async def unfollow(session: AsyncSession, follower_id: UUID, login: str) -> None
         await session.commit()
 
 
+async def follower_ids(session: AsyncSession, user_id: UUID) -> list[UUID]:
+    query = select(Follow.follower_id).where(Follow.followee_id == user_id)
+    return list(await session.scalars(query))
+
+
 async def follower_counts(session: AsyncSession) -> dict[UUID, int]:
     rows = await session.execute(
         select(Follow.followee_id, func.count()).group_by(Follow.followee_id)

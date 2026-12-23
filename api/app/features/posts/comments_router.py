@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 
 from ...core.deps import SessionDep
 from ..auth.deps import CurrentUser, LimitComments
+from ..notifications import push
+from ..notifications import service as notifications
 from . import broadcasts, comments
 from .schemas import CommentCreate, CommentOut
 
@@ -21,9 +23,15 @@ router = APIRouter(tags=["comments"])
     dependencies=[Depends(LimitComments)],
 )
 async def add_comment(
-    session: SessionDep, user: CurrentUser, post_id: UUID, data: CommentCreate
+    session: SessionDep,
+    user: CurrentUser,
+    post_id: UUID,
+    data: CommentCreate,
+    background: BackgroundTasks,
 ) -> CommentOut:
     comment = await comments.add(session, post_id=post_id, author=user, data=data)
+    ids = await notifications.comment_added(session, post_id, user.id, data.parent_id)
+    background.add_task(push.deliver, ids)
     total = await comments.count(session, post_id)
     await broadcasts.comment_created(post_id, total, comment)
     return comment

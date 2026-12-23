@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core import crypto
@@ -15,7 +15,7 @@ from ...integrations.intra42 import oauth
 from ...integrations.intra42.errors import IntraAuthRequired
 from ...integrations.intra42.types import Me, TokenBundle
 from .avatars import funny_avatar_url
-from .models import User
+from .models import PostNotify, User
 from .schemas import AvatarStyle
 
 _REFRESH_LEEWAY = timedelta(seconds=60)
@@ -70,6 +70,37 @@ async def directory_page(
 async def recently_updated(session: AsyncSession, limit: int) -> list[User]:
     query = select(User).order_by(User.updated_at.desc(), User.id).limit(limit)
     return list(await session.scalars(query))
+
+
+async def ids_wanting_post_news(
+    session: AsyncSession, author_id: UUID, follower_ids: list[UUID]
+) -> list[UUID]:
+    """Who to tell about a new post: those who want every post, and followers
+    who want posts from people they follow. Never the author."""
+    query = select(User.id).where(
+        User.id != author_id,
+        or_(
+            User.notify_posts == PostNotify.ALL,
+            and_(User.notify_posts == PostNotify.FOLLOWED, User.id.in_(follower_ids)),
+        ),
+    )
+    return list(await session.scalars(query))
+
+
+async def ids_wanting_comment_news(session: AsyncSession, user_ids: list[UUID]) -> set[UUID]:
+    query = select(User.id).where(User.id.in_(user_ids), User.notify_comments)
+    return set(await session.scalars(query))
+
+
+async def set_notification_preferences(
+    session: AsyncSession, user_id: UUID, changes: dict[str, object]
+) -> User:
+    user = await session.get_one(User, user_id)
+    for name in ("notify_posts", "notify_comments", "notify_follows"):
+        if changes.get(name) is not None:
+            setattr(user, name, changes[name])
+    await session.commit()
+    return user
 
 
 async def funny_avatars(session: AsyncSession, logins: list[str]) -> dict[str, str]:

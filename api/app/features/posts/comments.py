@@ -56,6 +56,15 @@ async def delete(session: AsyncSession, *, comment_id: UUID, user_id: UUID) -> U
     return post_id
 
 
+async def recipients(
+    session: AsyncSession, post_id: UUID, parent_id: UUID | None
+) -> tuple[UUID | None, UUID | None]:
+    """The authors of the post and of the comment being replied to."""
+    post = await session.get(Post, post_id)
+    parent = await session.get(Comment, parent_id) if parent_id else None
+    return (post.author_id if post else None, parent.author_id if parent else None)
+
+
 async def count(session: AsyncSession, post_id: UUID) -> int:
     total = await session.scalar(
         select(func.count(Comment.id)).where(Comment.post_id == post_id)

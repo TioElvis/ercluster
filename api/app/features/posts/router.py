@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 
 from ...core.deps import SessionDep
 from ..auth.deps import CurrentUser, LimitPosts, LimitWrites
+from ..notifications import push
+from ..notifications import service as notifications
 from . import broadcasts, service
 from .models import PostCategory, PostType
 from .schemas import LikeState, PostCreate, PostDetail, PostPage, PostUpdate
@@ -42,9 +44,13 @@ async def list_posts(
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(LimitPosts)],
 )
-async def create_post(session: SessionDep, user: CurrentUser, data: PostCreate) -> PostDetail:
+async def create_post(
+    session: SessionDep, user: CurrentUser, data: PostCreate, background: BackgroundTasks
+) -> PostDetail:
     post = await service.create_post(session, author=user, data=data)
     await broadcasts.post_created(post)
+    ids = await notifications.post_published(session, post.id, user.id)
+    background.add_task(push.deliver, ids)
     return post
 
 

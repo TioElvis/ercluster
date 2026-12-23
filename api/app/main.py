@@ -15,6 +15,7 @@ from .features.auth import router as auth
 from .features.events import router as events
 from .features.follows import router as follows
 from .features.leaderboards import router as leaderboards
+from .features.notifications import router as notifications
 from .features.posts import comments_router as comments
 from .features.posts import polls_router as polls
 from .features.posts import router as posts
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(polls.router)
     app.include_router(events.router)
     app.include_router(follows.router)
+    app.include_router(notifications.router)
     app.include_router(students.router)
     app.include_router(leaderboards.router)
     app.include_router(profiles.router)
