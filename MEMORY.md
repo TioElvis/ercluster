@@ -29,16 +29,10 @@ Notifications and push (17) are done; push tried with a faked browser
 subscription and faked sending, never with a real push service.
 Open: events could be refreshed in the background and sign-ups answered from the
 database (proposed; the user chose to leave it as it is for now).
-Next: web (18), docs (19).
-For the web port: content moved from `/github/*` to `/content/*`; status has no
-`configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
-push messages link to `/u/{login}` and `/post/{id}`.
-post type is `poll` (was `sondaggio`); live events carry no
-viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
-On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
-replace the card if the live echo arrived first.
-`GET /events` and attendees are browser-cached (60s): after signing up, refetch
-with `cache: "no-store"`.
+Materiale, Archivio, Staff and Club (18) are done, tried end to end with an
+in-memory fake GitHub; the PDF view and the real repository never tried. The web
+is fully ported.
+Next: docs and final check (19).
 Migration and tests verified on PostgreSQL 18 (also run them there after database
 changes: see CLAUDE.md).
 
