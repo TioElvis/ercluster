@@ -12,6 +12,7 @@ from .core.config import get_settings
 from .core.error_handlers import register_error_handlers
 from .core.middleware import register_middleware
 from .features.auth import router as auth
+from .features.events import router as events
 from .features.posts import comments_router as comments
 from .features.posts import polls_router as polls
 from .features.posts import router as posts
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
     app.include_router(posts.router)
     app.include_router(comments.router)
     app.include_router(polls.router)
+    app.include_router(events.router)
     app.include_router(realtime.router)
 
     @app.get("/health", tags=["meta"])

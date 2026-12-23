@@ -33,6 +33,16 @@ async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:
     return await session.get(User, user_id)
 
 
+async def funny_avatars(session: AsyncSession, logins: list[str]) -> dict[str, str]:
+    """``{login: picture URL}`` for those of ``logins`` who chose one here."""
+    rows = await session.execute(
+        select(User.login, User.funny_avatar_url).where(
+            User.login.in_(logins), User.funny_avatar_url.is_not(None)
+        )
+    )
+    return {login: url for login, url in rows.all()}
+
+
 async def upsert_from_intra(session: AsyncSession, me: Me) -> User:
     """Create or update the account keyed by the 42 login (no commit)."""
     user = await session.scalar(select(User).where(User.login == me.login))
