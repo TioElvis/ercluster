@@ -18,6 +18,8 @@ import { ScrollToTop } from "@/shared/layout/scroll-to-top";
 import { SettingsModal } from "@/features/settings/components/settings-modal";
 import { UserMenu } from "@/shared/layout/user-menu";
 import { Button } from "@/shared/ui/button";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { PushPrompt } from "@/features/notifications/components/push-prompt";
 import { InstallPrompt } from "@/features/install/components/install-prompt";
 
 /**
@@ -27,6 +29,10 @@ import { InstallPrompt } from "@/features/install/components/install-prompt";
 export function AppFrame({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
   const { t } = useI18n();
+  // One popup at a time: notifications wait for the install invitation.
+  const [installDone, setInstallDone] = React.useState(false);
+  const finishInstall = React.useCallback(() => setInstallDone(true), []);
+
   if (status === "loading") {
     return <BootScreen />;
   }
@@ -56,6 +62,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         </Link>
         <PageTitle />
         <div className="flex shrink-0 items-center gap-2">
+          <NotificationBell />
           <Button asChild variant="outline" size="icon" className="desktop:hidden">
             <Link href="/impostazioni" aria-label={t("settings.trigger")}>
               <Settings2 className="h-4 w-4" />
@@ -77,7 +84,8 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
       <BottomNav />
-      <InstallPrompt />
+      <InstallPrompt onDone={finishInstall} />
+      {installDone && <PushPrompt />}
     </div>
   );
 }

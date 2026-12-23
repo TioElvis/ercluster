@@ -25,9 +25,11 @@ Events, students, leaderboards and profiles (16) are done, tried end to end with
 the 42 calls faked; never tried against the real 42.
 To build a copy of `web/` for checks, call `node node_modules/next/dist/bin/next`
 directly: `pnpm` in a copy with symlinked `node_modules` makes it reinstall.
-Left for 17: notification bell and push prompt in `app-frame.tsx` (the install
-prompt takes an `onDone` so the two popups take turns).
-Next: web (17-18), docs (19).
+Notifications and push (17) are done; push tried with a faked browser
+subscription and faked sending, never with a real push service.
+Open: events could be refreshed in the background and sign-ups answered from the
+database (proposed; the user chose to leave it as it is for now).
+Next: web (18), docs (19).
 For the web port: content moved from `/github/*` to `/content/*`; status has no
 `configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
 push messages link to `/u/{login}` and `/post/{id}`.
