@@ -13,7 +13,8 @@ For the web port: post type is `poll` (was `sondaggio`); live events carry no
 viewer flags, so the client derives is_mine and keeps its own liked/joined/voted.
 On `post.updated` keep `voted_by_me` too, and let the HTTP answer of a new post
 replace the card if the live echo arrived first.
-The migration has not been run on a real PostgreSQL yet.
+Migration and tests verified on PostgreSQL 18 (also run them there after database
+changes: see CLAUDE.md).
 
 ## Open points
 - **Cloudflare:** `42api` 0.1.6 sends httpx's default User-Agent, which

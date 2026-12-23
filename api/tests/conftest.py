@@ -28,17 +28,19 @@ from app.core.config import Settings  # noqa: E402
 
 Settings.model_config["env_file"] = None
 
+import uuid  # noqa: E402
 from dataclasses import dataclass  # noqa: E402
 
 import pytest  # noqa: E402
 import pytest_asyncio  # noqa: E402
 from httpx import ASGITransport, AsyncClient  # noqa: E402
-from sqlalchemy import event  # noqa: E402
+from sqlalchemy import event, text  # noqa: E402
 from sqlalchemy.ext.asyncio import create_async_engine  # noqa: E402
 from sqlalchemy.pool import StaticPool  # noqa: E402
 
 from app.core import ratelimit  # noqa: E402
 from app.core.database import configure_engine, get_sessionmaker  # noqa: E402
+from app.core.db_url import asyncpg_url_and_connect_args  # noqa: E402
 from app.features.auth.deps import get_current_user  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.registry import Base, User  # noqa: E402
@@ -51,9 +53,11 @@ def _reset_rate_limits():
         limiter.reset()
 
 
-@pytest_asyncio.fixture
-async def engine():
-    """An in-memory database with every table and foreign keys enforced."""
+# Set to a PostgreSQL URL to run the database tests there instead of SQLite.
+POSTGRES_URL = os.environ.get("TEST_DATABASE_URL", "")
+
+
+async def _sqlite_engine():
     eng = create_async_engine(
         "sqlite+aiosqlite://",
         connect_args={"check_same_thread": False},
@@ -62,11 +66,38 @@ async def engine():
     event.listen(
         eng.sync_engine, "connect", lambda conn, _: conn.execute("PRAGMA foreign_keys=ON")
     )
-    configure_engine(eng)
     async with eng.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield eng
     await eng.dispose()
+
+
+async def _postgres_engine():
+    """Everything lives in a schema created for one test and dropped after it,
+    so existing tables are never touched."""
+    url, connect_args = asyncpg_url_and_connect_args(POSTGRES_URL)
+    schema = f"test_{uuid.uuid4().hex}"
+    eng = create_async_engine(
+        url,
+        connect_args={**connect_args, "server_settings": {"search_path": f"{schema},public"}},
+    )
+    async with eng.begin() as conn:
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public"))
+        await conn.execute(text(f"CREATE SCHEMA {schema}"))
+        # Never "check first": same-named tables in ``public`` would be reused.
+        await conn.run_sync(Base.metadata.create_all, checkfirst=False)
+    yield eng
+    async with eng.begin() as conn:
+        await conn.execute(text(f"DROP SCHEMA {schema} CASCADE"))
+    await eng.dispose()
+
+
+@pytest_asyncio.fixture
+async def engine():
+    """A database with every table and foreign keys enforced."""
+    async for eng in _postgres_engine() if POSTGRES_URL else _sqlite_engine():
+        configure_engine(eng)
+        yield eng
 
 
 @pytest_asyncio.fixture
