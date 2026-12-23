@@ -13,8 +13,17 @@ from ...core.errors import ForbiddenError, NotFoundError
 from ...core.search import LIKE_ESCAPE, like_pattern
 from ..users import service as users
 from ..users.models import User
-from . import comments
-from .models import Comment, Post, PostCategory, PostLike, PostType
+from . import comments, polls
+from .models import (
+    Comment,
+    PollMode,
+    PollOption,
+    Post,
+    PostCategory,
+    PostLike,
+    PostRSVP,
+    PostType,
+)
 from .schemas import LikeState, PostCreate, PostDetail, PostOut, PostPage, PostUpdate
 
 MAX_PAGE_SIZE = 100
@@ -40,12 +49,16 @@ def _base_query(viewer_id: UUID) -> Select:
     likes = select(func.count()).select_from(PostLike).where(PostLike.post_id == Post.id)
     comment_count = select(func.count(Comment.id)).where(Comment.post_id == Post.id)
     liked = exists().where(PostLike.post_id == Post.id, PostLike.user_id == viewer_id)
+    rsvps = select(func.count()).select_from(PostRSVP).where(PostRSVP.post_id == Post.id)
+    joined = exists().where(PostRSVP.post_id == Post.id, PostRSVP.user_id == viewer_id)
     return select(
         Post,
         likes.correlate(Post).scalar_subquery().label("like_count"),
         comment_count.correlate(Post).scalar_subquery().label("comment_count"),
         liked.correlate(Post).label("liked_by_me"),
-    ).options(selectinload(Post.author))
+        rsvps.correlate(Post).scalar_subquery().label("rsvp_count"),
+        joined.correlate(Post).label("joined_by_me"),
+    ).options(selectinload(Post.author), selectinload(Post.poll_options))
 
 
 def _to_out(row, viewer_id: UUID) -> PostOut:
@@ -55,6 +68,11 @@ def _to_out(row, viewer_id: UUID) -> PostOut:
     out.comment_count = int(row.comment_count or 0)
     out.liked_by_me = bool(row.liked_by_me)
     out.is_mine = post.author_id == viewer_id
+    out.rsvp_count = int(row.rsvp_count or 0)
+    out.joined_by_me = bool(row.joined_by_me)
+    out.rsvp_full = (
+        post.max_participants is not None and out.rsvp_count >= post.max_participants
+    )
     return out
 
 
@@ -85,6 +103,7 @@ async def list_posts(
         )
     rows = (await session.execute(query.limit(limit + 1))).all()
     items = [_to_out(row, viewer_id) for row in rows[:limit]]
+    await polls.attach_votes(session, items, viewer_id)
     return PostPage(items=items, next_cursor=items[-1].id if len(rows) > limit else None)
 
 
@@ -100,7 +119,9 @@ async def get_detail(session: AsyncSession, *, post_id: UUID, viewer_id: UUID) -
         raise NotFoundError("Post non trovato.")
     post: Post = row[0]
     logins = {c.id: c.author.login for c in post.comments}
-    detail = PostDetail.model_validate(_to_out(row, viewer_id).model_dump())
+    out = _to_out(row, viewer_id)
+    await polls.attach_votes(session, [out], viewer_id)
+    detail = PostDetail.model_validate(out.model_dump())
     detail.comments = [
         comments.to_out(c, viewer_id, reply_to=logins.get(c.parent_id)) for c in post.comments
     ]
@@ -108,8 +129,17 @@ async def get_detail(session: AsyncSession, *, post_id: UUID, viewer_id: UUID) -
 
 
 async def create_post(session: AsyncSession, *, author: User, data: PostCreate) -> PostDetail:
-    post = Post(author_id=author.id, **data.model_dump())
+    post = Post(author_id=author.id, **data.model_dump(exclude={"options", "participate"}))
     session.add(post)
+    await session.flush()  # assigns post.id
+    if data.post_type is PostType.POLL:
+        if data.poll_mode is PollMode.OPTIONS:
+            session.add_all(
+                PollOption(post_id=post.id, text=text, position=position)
+                for position, text in enumerate(data.options)
+            )
+        elif data.participate:
+            session.add(PostRSVP(post_id=post.id, user_id=author.id))
     await session.commit()
     return await get_detail(session, post_id=post.id, viewer_id=author.id)
 
@@ -127,8 +157,12 @@ async def update_post(
     session: AsyncSession, *, post_id: UUID, user_id: UUID, data: PostUpdate
 ) -> PostDetail:
     post = await _owned(session, post_id, user_id)
-    for name, value in data.model_dump(exclude_unset=True, exclude_none=True).items():
-        setattr(post, name, value)
+    changes = data.model_dump(exclude_unset=True)
+    for name in ("title", "content", "category"):
+        if changes.get(name) is not None:
+            setattr(post, name, changes[name])
+    # The kind of post never changes after creation.
+    await polls.apply_capacity(session, post, changes)
     await session.commit()
     return await get_detail(session, post_id=post_id, viewer_id=user_id)
 

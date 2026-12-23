@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from ...core.deps import SessionDep
 from ..auth.deps import CurrentUser, LimitPosts, LimitWrites
-from . import service
+from . import broadcasts, service
 from .models import PostCategory, PostType
 from .schemas import LikeState, PostCreate, PostDetail, PostPage, PostUpdate
 
@@ -43,7 +43,9 @@ async def list_posts(
     dependencies=[Depends(LimitPosts)],
 )
 async def create_post(session: SessionDep, user: CurrentUser, data: PostCreate) -> PostDetail:
-    return await service.create_post(session, author=user, data=data)
+    post = await service.create_post(session, author=user, data=data)
+    await broadcasts.post_created(post)
+    return post
 
 
 @router.get("/{post_id}", response_model=PostDetail)
@@ -55,14 +57,19 @@ async def get_post(session: SessionDep, user: CurrentUser, post_id: UUID) -> Pos
 async def update_post(
     session: SessionDep, user: CurrentUser, post_id: UUID, data: PostUpdate
 ) -> PostDetail:
-    return await service.update_post(session, post_id=post_id, user_id=user.id, data=data)
+    post = await service.update_post(session, post_id=post_id, user_id=user.id, data=data)
+    await broadcasts.post_updated(post)
+    return post
 
 
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_post(session: SessionDep, user: CurrentUser, post_id: UUID) -> None:
     await service.delete_post(session, post_id=post_id, user_id=user.id)
+    await broadcasts.post_deleted(post_id)
 
 
 @router.post("/{post_id}/like", response_model=LikeState, dependencies=[Depends(LimitWrites)])
 async def toggle_like(session: SessionDep, user: CurrentUser, post_id: UUID) -> LikeState:
-    return await service.toggle_like(session, post_id=post_id, user_id=user.id)
+    state = await service.toggle_like(session, post_id=post_id, user_id=user.id)
+    await broadcasts.post_liked(post_id, state.like_count)
+    return state

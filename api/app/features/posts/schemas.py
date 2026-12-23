@@ -5,14 +5,19 @@ from __future__ import annotations
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ..users.schemas import UserPublic
-from .models import PostCategory, PostType
+from .models import PollMode, PostCategory, PostType
 
 TITLE_MAX = 140
 CONTENT_MAX = 4000
 COMMENT_MAX = 2000
+TEAM_MAX = 3  # seats of a "cerco team" attendance poll
+PARTICIPANTS_MAX = 500
+OPTIONS_MIN = 2
+OPTIONS_MAX = 10
+OPTION_MAX_LEN = 120
 
 
 def _required(value: str | None, message: str) -> str:
@@ -27,6 +32,13 @@ class PostCreate(BaseModel):
     title: str = Field(min_length=1, max_length=TITLE_MAX)
     content: str = Field(default="", max_length=CONTENT_MAX)  # optional description
     category: PostCategory
+    post_type: PostType = PostType.POST
+    # Attendance polls only; None = unlimited.
+    max_participants: int | None = Field(default=None, ge=1, le=PARTICIPANTS_MAX)
+    poll_mode: PollMode = PollMode.ATTENDANCE
+    poll_multi: bool = False  # options polls only
+    options: list[str] = Field(default_factory=list, max_length=50)
+    participate: bool = True  # the author joins their own attendance poll
 
     @field_validator("title")
     @classmethod
@@ -38,6 +50,33 @@ class PostCreate(BaseModel):
     def _content(cls, v: str) -> str:
         return v.strip()
 
+    @model_validator(mode="after")
+    def _poll_fields(self) -> "PostCreate":
+        """Drop what doesn't apply to the kind of post, then check the rest."""
+        is_options = self.post_type is PostType.POLL and self.poll_mode is PollMode.OPTIONS
+        if self.post_type is PostType.POST:
+            self.poll_mode = PollMode.ATTENDANCE
+        if self.post_type is PostType.POST or is_options:
+            self.max_participants = None
+        if not is_options:
+            self.options, self.poll_multi = [], False
+        else:
+            unique: dict[str, str] = {}
+            for raw in self.options:
+                if text := raw.strip()[:OPTION_MAX_LEN].strip():
+                    unique.setdefault(text.casefold(), text)
+            if len(unique) < OPTIONS_MIN:
+                raise ValueError(f"Servono almeno {OPTIONS_MIN} opzioni diverse.")
+            self.options = list(unique.values())[:OPTIONS_MAX]
+        if (
+            self.post_type is PostType.POLL
+            and not is_options
+            and self.category is PostCategory.CERCO_TEAM
+            and not (self.max_participants and self.max_participants <= TEAM_MAX)
+        ):
+            raise ValueError(f"'Cerco team' vuole da 1 a {TEAM_MAX} partecipanti.")
+        return self
+
 
 class PostUpdate(BaseModel):
     """Only the fields sent change. The title can't be blanked; an empty
@@ -46,6 +85,8 @@ class PostUpdate(BaseModel):
     title: str | None = Field(default=None, max_length=TITLE_MAX)
     content: str | None = Field(default=None, max_length=CONTENT_MAX)
     category: PostCategory | None = None
+    # Sending null means unlimited; omitting it keeps the current value.
+    max_participants: int | None = Field(default=None, ge=1, le=PARTICIPANTS_MAX)
 
     @field_validator("title")
     @classmethod
@@ -82,6 +123,30 @@ class CommentOut(BaseModel):
     reply_to: str | None = None
 
 
+class PollOptionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    text: str
+    vote_count: int = 0
+    voted_by_me: bool = False
+
+
+class PollState(BaseModel):
+    post_id: UUID
+    options: list[PollOptionOut]
+
+
+class PollVoteIn(BaseModel):
+    option_id: UUID
+
+
+class RsvpState(BaseModel):
+    joined: bool
+    rsvp_count: int
+    rsvp_full: bool
+
+
 class PostOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -90,6 +155,10 @@ class PostOut(BaseModel):
     content: str
     category: PostCategory
     post_type: PostType
+    max_participants: int | None = None
+    poll_mode: PollMode = PollMode.ATTENDANCE
+    poll_multi: bool = False
+    poll_options: list[PollOptionOut] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
     author: UserPublic
@@ -97,6 +166,9 @@ class PostOut(BaseModel):
     comment_count: int = 0
     liked_by_me: bool = False
     is_mine: bool = False
+    rsvp_count: int = 0
+    rsvp_full: bool = False
+    joined_by_me: bool = False
 
 
 class PostDetail(PostOut):
