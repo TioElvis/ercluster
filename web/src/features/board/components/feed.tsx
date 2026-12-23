@@ -38,6 +38,7 @@ export function Feed() {
     load,
     sentinelRef,
     openPost,
+    openNewPostPage,
     handleLike,
     handleRsvp,
     handlePoll,
@@ -122,7 +123,7 @@ export function Feed() {
             size="icon"
             className="h-auto w-10 shrink-0 desktop:hidden"
             aria-label={t("bacheca.newMessage")}
-            onClick={openNewPost}
+            onClick={openNewPostPage}
           >
             <Plus className="h-4 w-4" aria-hidden />
           </Button>

@@ -13,7 +13,8 @@ import { boardApi } from "./api";
 import { restoreFeed, saveFeed, type PostPatch } from "./feed-cache";
 import { applyLiveEvent, asBoardEvent } from "./live";
 import type { LikeState, PollOption, Post, PostCategory, RsvpState } from "./types";
-import type { PostFormValues } from "./components/post-form/post-form-modal";
+import type { PostFormValues } from "./components/post-form/post-form";
+import { toPostBody } from "./components/post-form/post-body";
 
 const PAGE_SIZE = 15;
 const MIN_SEARCH = 2; // shortest query the server filters on
@@ -111,7 +112,8 @@ export function useFeed() {
     return () => cancelAnimationFrame(id);
   }, [restored]);
 
-  function openPost(id: string) {
+  /** Leaves the Bacheca so that going back finds it as it was. */
+  function visit(path: string) {
     if (user) {
       saveFeed({
         userId: user.id,
@@ -125,8 +127,11 @@ export function useFeed() {
         scrollY: window.scrollY,
       });
     }
-    router.push(`/post/${id}`);
+    router.push(path);
   }
+
+  const openPost = (id: string) => visit(`/post/${id}`);
+  const openNewPostPage = () => visit("/post/nuovo");
 
   const loadMore = React.useCallback(async () => {
     if (loading || loadingMore || !hasMore || cursor == null) return;
@@ -204,17 +209,7 @@ export function useFeed() {
   }
 
   async function submitPost(values: PostFormValues, editing: Post | null) {
-    const body = {
-      title: values.title || null,
-      content: values.content,
-      category: values.category,
-      post_type: values.postType,
-      max_participants: values.maxParticipants,
-      poll_mode: values.pollMode,
-      poll_multi: values.pollMulti,
-      options: values.options,
-      participate: values.participate,
-    };
+    const body = toPostBody(values);
     if (editing) {
       const updated = await boardApi.updatePost(editing.id, {
         title: body.title,
@@ -268,6 +263,7 @@ export function useFeed() {
     load,
     sentinelRef,
     openPost,
+    openNewPostPage,
     handleLike,
     handleRsvp,
     handlePoll,

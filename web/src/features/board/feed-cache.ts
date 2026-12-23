@@ -30,6 +30,11 @@ export function restoreFeed(userId: string | undefined): FeedSnapshot | null {
   return saved.snapshot.userId === userId ? saved.snapshot : null;
 }
 
+/** Makes going back reload the feed instead of restoring it. */
+export function clearSavedFeed() {
+  saved = null;
+}
+
 /** Carry what happened on the post page back to the saved feed. */
 export function patchSavedPost(id: string, patch: PostPatch) {
   if (!saved) return;

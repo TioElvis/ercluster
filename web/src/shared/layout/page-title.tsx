@@ -10,6 +10,7 @@ import { useI18n } from "@/shared/providers/i18n-provider";
 
 const TITLE_KEYS: Record<string, string> = {
   "/": "nav.bacheca",
+  "/post/nuovo": "postForm.titleNew",
   "/eventi": "nav.eventi",
   "/studenti": "nav.studenti",
   "/classifiche": "nav.classifiche",
@@ -39,11 +40,13 @@ export function PageTitle() {
     // Your own profile is a bottom bar tab: nothing to go back from.
     (pathname.startsWith("/u/") && pathname !== `/u/${user?.login}`);
 
-  const key = pathname.startsWith("/post/")
-    ? "nav.post"
-    : pathname.startsWith("/u/")
-      ? "nav.profile"
-      : (TITLE_KEYS[pathname] ?? "notFound.title");
+  const key =
+    TITLE_KEYS[pathname] ??
+    (pathname.startsWith("/post/")
+      ? "nav.post"
+      : pathname.startsWith("/u/")
+        ? "nav.profile"
+        : "notFound.title");
 
   return (
     <div className="flex min-w-0 items-center gap-2 desktop:hidden">
