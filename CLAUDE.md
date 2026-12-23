@@ -47,7 +47,7 @@ web/src/styles/         globals.css, themes/
 Materiale and Archivio live in a separate private repository (`GITHUB_REPO`).
 Never read, clone or mirror its content. When a user-facing feature changes,
 update `assets/archive/subject.en.md` and `subject.it.md` in
-`~/Projects/42-studenti-assets` (only those files).
+`~/Projects/ercluster-assets` (only those files).
 
 ## Tests
 `cd api && pytest` uses SQLite. Set `TEST_DATABASE_URL` to a PostgreSQL URL to
