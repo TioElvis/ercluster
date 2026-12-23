@@ -1,0 +1,23 @@
+# ercluster API: pinned top-level dependencies (Python 3.11+).
+# --- Web ---
+fastapi==0.165.0
+# Pinned: 1.46.0 breaks FastAPI's logger call (every request returns 500).
+opentelemetry-api==1.45.2
+uvicorn[standard]==0.54.0
+# --- Validation / settings ---
+pydantic==2.14.4
+pydantic-settings==2.16.3
+# --- Database and migrations ---
+SQLAlchemy[asyncio]==2.1.9
+asyncpg==0.32.0
+alembic==1.20.1
+# --- 42 OAuth2, session JWT, token encryption ---
+httpx==0.28.1
+python-jose[cryptography]==3.5.0
+# --- Web Push ---
+pywebpush==2.5.0
+# --- Tests ---
+pytest==9.2.0
+pytest-asyncio==1.5.0
+respx==0.23.1
+aiosqlite==0.22.1
