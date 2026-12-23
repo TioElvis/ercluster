@@ -1,0 +1,8 @@
+/* ---------------------------------------------------------------------------
+ * Shared font families
+ * ------------------------------------------------------------------------- */
+:root {
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-display: "Space Mono", "IBM Plex Mono", monospace;
+}

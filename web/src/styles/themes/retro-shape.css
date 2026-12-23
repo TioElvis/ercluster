@@ -1,0 +1,28 @@
+/* ---------------------------------------------------------------------------
+ * Structural tokens — geometry, elevation and typography. Retro look:
+ * 0px corners + hard offset shadows + diagonal lift. Components read these.
+ * ------------------------------------------------------------------------- */
+:root,
+[data-theme="classic"],
+[data-theme="hacker"] {
+  --radius-card: 0px;
+  --radius-inner: 0px;
+  --radius-button: 0px;
+  --radius-input: 0px;
+  --radius-pill: 0px;
+  --radius-avatar: 0px;
+  --elev-sm: 2px 2px 0 var(--shadow);
+  --elev-md: 3px 3px 0 var(--shadow);
+  --elev-lg: 5px 5px 0 var(--shadow);
+  --elev-lift: 5px 5px 0 var(--shadow);
+  --lift-x: -2px;
+  --lift-y: -2px;
+  --body-gradient: none;
+  --tracking: normal;
+  --tracking-tight: normal;
+  --bar-weight: 600;
+  --font-ui: var(--font-mono); /* retro controls are monospace */
+  --notice-bg: var(--cat-evento_casuale-bg);
+  --notice-fg: var(--cat-evento_casuale-fg);
+  --notice-border: var(--border);
+}

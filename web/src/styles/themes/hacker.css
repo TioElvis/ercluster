@@ -1,0 +1,35 @@
+/* ---------------------------------------------------------------------------
+ * THEME B — SPQR Hacker. From assets/hacker.html.
+ * ------------------------------------------------------------------------- */
+[data-theme="hacker"] {
+  --bg: #0b0d0e;
+  --surface: #121618;
+  --surface-2: #1a2023;
+  --surface-sunken: #0b0d0e;
+  --text: #e6ece8;
+  --text-muted: #7b8a84;
+  --primary: #e63946;
+  --primary-hover: #c42d39;
+  --primary-fg: #ffffff;
+  --border: #273136;
+  --border-subtle: #273136;
+  --ring: #00ff88;
+  --status-online: #00ff88;
+  --shadow: #273136;
+  --ribbon-bg: #121618;
+  --ribbon-fg: #e63946;
+
+  --body-font: var(--font-sans);
+  --grid-color: rgba(0, 255, 136, 0.03);
+  --grid-size: 24px;
+  --scanline-opacity: 1;
+  --glow: 0 0 12px rgba(0, 255, 136, 0.4);
+
+  /* Category badges: neon text + border, translucent fill. */
+  --cat-studio-bg: rgba(0, 255, 136, 0.12);  --cat-studio-fg: #00ff88;
+  --cat-cerco_team-bg: rgba(0, 229, 255, 0.12); --cat-cerco_team-fg: #00e5ff;
+  --cat-evento_casuale-bg: rgba(255, 183, 3, 0.12); --cat-evento_casuale-fg: #ffb703;
+  --cat-mercatino-bg: rgba(181, 23, 158, 0.15); --cat-mercatino-fg: #d14fc0;
+  --cat-off_topic-bg: rgba(160, 228, 38, 0.13); --cat-off_topic-fg: #a0e426;
+  --cat-border: currentColor;
+}

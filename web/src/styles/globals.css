@@ -1,1 +1,238 @@
+/* ercluster — unified design system with swappable themes.
+ *
+ * Classic & Hacker (90s retro) + Classic Modern & Hacker Modern (soft, rounded)
+ * + 42 Intra (flat, teal) + 42 Intra Modern (soft, teal).
+ * All themes share the SAME layout, window chrome and semantic token NAMES;
+ * switching theme only remaps these CSS custom properties (see the [data-theme="..."]
+ * blocks) — never the structure. Palettes are lifted verbatim from the
+ * assets/*.html reference files.
+ */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+
+/* Shared fonts and retro shape come first: the themes override them. */
+@import "./themes/fonts.css";
+@import "./themes/retro-shape.css";
+@import "./themes/classic.css";
+@import "./themes/hacker.css";
+@import "./themes/classic-modern.css";
+@import "./themes/hacker-modern.css";
+@import "./themes/42-intra.css";
+@import "./themes/42-intra-modern.css";
+@import "./markdown.css";
+
+/* The two layouts. `compact:` = up to 1024px (mobile browser, small tablet,
+   installed app); `desktop:` = anything wider. */
+@custom-variant compact {
+  @media (max-width: 1024px) {
+    @slot;
+  }
+}
+@custom-variant desktop {
+  @media not all and (max-width: 1024px) {
+    @slot;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Base elements
+ * ------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--body-font);
+  letter-spacing: var(--tracking);
+  /* Layer 1: per-theme ambient gradient (currently none). Layers 2–3:
+     the retro grid. */
+  background-image:
+    var(--body-gradient),
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 100% 100%, var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size);
+  background-repeat: no-repeat, repeat, repeat;
+  background-attachment: fixed, scroll, scroll;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* CRT scanline overlay — invisible (opacity 0) in the classic theme. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: var(--scanline-opacity);
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.14),
+    rgba(0, 0, 0, 0.14) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+.font-display { font-family: var(--font-display); }
+.font-mono { font-family: var(--font-mono); }
+.font-sans { font-family: var(--font-sans); }
+
+/* Every interactive button shows a pointer; disabled ones don't. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+ * Retro OS chrome — shared by both themes
+ * ------------------------------------------------------------------------- */
+/* Elevation + corners are token-driven, so the same classes render hard retro
+   offsets (0px corners). */
+.retro-shadow { box-shadow: var(--elev-md); }
+.retro-shadow-sm { box-shadow: var(--elev-sm); }
+.retro-shadow-lg { box-shadow: var(--elev-lg); }
+
+.hover-lift {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.hover-lift:hover {
+  transform: translate(var(--lift-x), var(--lift-y));
+  box-shadow: var(--elev-lift);
+}
+
+.window {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+.window-bar {
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: 8px 14px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-weight: var(--bar-weight);
+  color: var(--text-muted);
+}
+.window-dots { display: flex; gap: 3px; align-items: center; }
+.window-dots > span {
+  width: 6px; height: 6px;
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+
+/* Category badge — color comes from per-category CSS vars set below. */
+.cat-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  padding: 3px 9px;
+  border: 1px solid var(--cat-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  background: var(--_bg);
+  color: var(--_fg);
+}
+.cat-studio { --_bg: var(--cat-studio-bg); --_fg: var(--cat-studio-fg); }
+.cat-cerco_team { --_bg: var(--cat-cerco_team-bg); --_fg: var(--cat-cerco_team-fg); }
+.cat-evento_casuale { --_bg: var(--cat-evento_casuale-bg); --_fg: var(--cat-evento_casuale-fg); }
+.cat-mercatino { --_bg: var(--cat-mercatino-bg); --_fg: var(--cat-mercatino-fg); }
+.cat-off_topic { --_bg: var(--cat-off_topic-bg); --_fg: var(--cat-off_topic-fg); }
+
+/* ---------------------------------------------------------------------------
+ * Animations (required by the spec)
+ * ------------------------------------------------------------------------- */
+/* Indeterminate progress bar of the wake screen (API cold start). */
+@keyframes wake-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.wake-bar { animation: wake-slide 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wake-bar { animation: none; width: 100%; opacity: 0.5; }
+}
+
+/* Blinking terminal cursor "_" after in-progress text (see <LoadingText>). */
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.blink-cursor::after {
+  content: "_";
+  margin-left: 1px;
+  animation: cursor-blink 1s steps(1, end) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blink-cursor::after { animation: none; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  opacity: 0;
+  animation: fade-up 0.5s ease forwards;
+}
+
+@keyframes ken-burns {
+  0% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.08) translate(-1.5%, -1%); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+.ken-burns { animation: ken-burns 24s ease-in-out infinite; }
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.4); }
+  60% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.heart-pop { animation: heart-pop 0.45s ease; }
+
+/* Honor reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .ken-burns { animation: none; }
+  .fade-up { opacity: 1; }
+}
+
+/* Focus visibility for keyboard users. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+/* Compact layout: no visible scrollbars, scrolling still works. */
+@media (max-width: 1024px) {
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+}

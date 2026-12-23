@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
 import "@/styles/globals.css";
+import { I18nProvider } from "@/shared/providers/i18n-provider";
+import { ThemeProvider, themeInitScript } from "@/shared/providers/theme-provider";
 import { SITE_URL } from "@/shared/lib/env";
 import { OG_IMAGES, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/shared/lib/site";
 
@@ -34,7 +36,15 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="it" data-theme="classic" suppressHydrationWarning>
-      <body>{children}</body>
+      <head>
+        {/* Apply the stored theme before paint to avoid a flash. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body>
+        <ThemeProvider>
+          <I18nProvider>{children}</I18nProvider>
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

@@ -1,0 +1,36 @@
+/* ---------------------------------------------------------------------------
+ * THEME A — Classico Romano (default). From assets/classic.html.
+ * ------------------------------------------------------------------------- */
+:root,
+[data-theme="classic"] {
+  --bg: #f6f2e9;
+  --surface: #fcfbf7;
+  --surface-2: #efece4;
+  --surface-sunken: #f6f2e9;
+  --text: #23211e;
+  --text-muted: #6e695f;
+  --primary: #9b2928;
+  --primary-hover: #7d1e1d;
+  --primary-fg: #fcfbf7;
+  --border: #2b2927;
+  --border-subtle: #d8d1c3;
+  --ring: #9b2928;
+  --status-online: #2e8b57;
+  --shadow: #2b2927;
+  --ribbon-bg: #9b2928;
+  --ribbon-fg: #fcfbf7;
+
+  --body-font: var(--font-sans);
+  --grid-color: transparent;
+  --grid-size: 24px;
+  --scanline-opacity: 0;
+  --glow: none;
+
+  /* Category badges: solid pastel fill, dark ink, hard border. */
+  --cat-studio-bg: #dce8d0;      --cat-studio-fg: #2f4a22;
+  --cat-cerco_team-bg: #f5d6d6;  --cat-cerco_team-fg: #7a2323;
+  --cat-evento_casuale-bg: #f7e6b0; --cat-evento_casuale-fg: #5c4510;
+  --cat-mercatino-bg: #e6dcf5;   --cat-mercatino-fg: #4a237a;
+  --cat-off_topic-bg: #efe7d8;   --cat-off_topic-fg: #6e5a2e;
+  --cat-border: var(--border);
+}
