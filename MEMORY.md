@@ -5,7 +5,9 @@ Baseline of the old project: 264 API tests; web typecheck, lint and build clean.
 
 Done: skeleton (1), API core (2), 42 integration (3), whole database schema and
 initial migration (planned as 11), login and users (4).
-Next: posts, comments, likes (5), other features (6-10), web (12-18), docs (19).
+Posts, comments, likes and search (5) are done.
+Next: polls and realtime (6), other features (7-10), web (12-18), docs (19).
+Still to hook into the post routes: broadcasts (6), notifications and push (9).
 The migration has not been run on a real PostgreSQL yet.
 
 ## Open points

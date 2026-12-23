@@ -73,12 +73,22 @@ class Post(IdMixin, TimestampMixin, Base):
 
     author: Mapped[User] = relationship("User")
     comments: Mapped[list[Comment]] = relationship(
-        back_populates="post", cascade="all, delete-orphan", order_by="Comment.created_at"
+        back_populates="post",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Comment.created_at",
     )
-    likes: Mapped[list[PostLike]] = relationship(cascade="all, delete-orphan")
-    rsvps: Mapped[list[PostRSVP]] = relationship(cascade="all, delete-orphan")
+    likes: Mapped[list[PostLike]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
+    rsvps: Mapped[list[PostRSVP]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
     poll_options: Mapped[list[PollOption]] = relationship(
-        back_populates="post", cascade="all, delete-orphan", order_by="PollOption.position"
+        back_populates="post",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="PollOption.position",
     )
 
     __table_args__ = (
@@ -140,7 +150,9 @@ class PollOption(IdMixin, CreatedAtMixin, Base):
     position: Mapped[int] = mapped_column(default=0, server_default="0")
 
     post: Mapped[Post] = relationship(back_populates="poll_options")
-    votes: Mapped[list[PollVote]] = relationship(cascade="all, delete-orphan")
+    votes: Mapped[list[PollVote]] = relationship(
+        cascade="all, delete-orphan", passive_deletes=True
+    )
 
     __table_args__ = (UniqueConstraint("post_id", "position"),)
 

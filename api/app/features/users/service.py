@@ -5,11 +5,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core import crypto
 from ...core.config import Settings
+from ...core.search import LIKE_ESCAPE
 from ...integrations.intra42 import oauth
 from ...integrations.intra42.errors import IntraAuthRequired
 from ...integrations.intra42.types import Me, TokenBundle
@@ -18,6 +19,14 @@ from .models import User
 from .schemas import AvatarStyle
 
 _REFRESH_LEEWAY = timedelta(seconds=60)
+
+
+def name_matches(pattern: str) -> ColumnElement[bool]:
+    """Filter on login or display name, for a pattern from ``core.search``."""
+    return or_(
+        User.login.ilike(pattern, escape=LIKE_ESCAPE),
+        User.display_name.ilike(pattern, escape=LIKE_ESCAPE),
+    )
 
 
 async def get_by_id(session: AsyncSession, user_id: UUID) -> User | None:

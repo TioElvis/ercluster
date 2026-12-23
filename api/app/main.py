@@ -12,6 +12,8 @@ from .core.config import get_settings
 from .core.error_handlers import register_error_handlers
 from .core.middleware import register_middleware
 from .features.auth import router as auth
+from .features.posts import comments_router as comments
+from .features.posts import router as posts
 from .features.users import router as users
 
 logger = logging.getLogger("app")
@@ -35,6 +37,8 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
     app.include_router(auth.router)
     app.include_router(users.router)
+    app.include_router(posts.router)
+    app.include_router(comments.router)
 
     @app.get("/health", tags=["meta"])
     async def health() -> dict[str, str]:
