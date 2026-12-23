@@ -2,6 +2,7 @@ import type { common as it } from "../it/common";
 
 export const common: typeof it = {
   common: {
+    close: "Close",
     retry: "Retry",
     cancel: "Cancel",
     save: "Save",

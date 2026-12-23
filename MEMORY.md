@@ -12,10 +12,15 @@ Students, leaderboards, profiles and follows (8) are done.
 Notifications and push (9) are done.
 Content (10) is done: the whole API is ported.
 Web skeleton (12) is done: env check, metadata, security headers, preview cards
-generated from code. The home page is a placeholder
-(theme and language buttons).
+generated from code.
 Themes and i18n (13) are done; the key `unofficial` is now `community`.
-Next: web (14-18), docs (19).
+Login, layout, navigation and PWA (14) are done, including `/menu`,
+`/impostazioni`, `/about` and the 404 page. The home page is a placeholder
+(`shared/layout/board-placeholder.tsx`, remove in 15). Screens were checked with
+a simulated session; the real OAuth login from the web is still to be tried.
+Left for 17: notification bell and push prompt in `app-frame.tsx` (the install
+prompt takes an `onDone` so the two popups take turns).
+Next: web (15-18), docs (19).
 For the web port: content moved from `/github/*` to `/content/*`; status has no
 `configured` (always on), entries have no `sha`, `github_url`, `raw_url`.
 push messages link to `/u/{login}` and `/post/{id}`.

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
 import "@/styles/globals.css";
+import { AuthProvider } from "@/features/auth/components/auth-provider";
+import { RealtimeProvider } from "@/features/realtime/components/realtime-provider";
+import { AppFrame } from "@/shared/layout/app-frame";
 import { I18nProvider } from "@/shared/providers/i18n-provider";
 import { ThemeProvider, themeInitScript } from "@/shared/providers/theme-provider";
 import { SITE_URL } from "@/shared/lib/env";
@@ -42,7 +45,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
-          <I18nProvider>{children}</I18nProvider>
+          <I18nProvider>
+            <AuthProvider>
+              <RealtimeProvider>
+                <AppFrame>{children}</AppFrame>
+              </RealtimeProvider>
+            </AuthProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>
