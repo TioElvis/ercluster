@@ -16,7 +16,7 @@ from ...integrations.intra42.events import IntraEvents
 from ..auth.deps import CurrentUser, LimitWrites
 from ..realtime.service import manager
 from . import service
-from .schemas import EventAttendee, EventOut, InterestState
+from .schemas import EventAttendee, EventOut, InterestState, Registrations
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -39,6 +39,17 @@ async def list_events(
         return await service.list_upcoming(session, provider, user)
     except IntraUnavailableError as exc:
         raise HTTPException(503, _FEED_DOWN) from exc
+
+
+@router.get("/registrations", response_model=Registrations)
+async def my_registrations(
+    session: SessionDep, user: CurrentUser, provider: Provider
+) -> Registrations:
+    try:
+        ids = await service.my_registrations(session, provider, user)
+    except IntraUnavailableError as exc:
+        raise HTTPException(503, _FEED_DOWN) from exc
+    return Registrations(event_ids=ids)
 
 
 @router.get(

@@ -89,7 +89,7 @@ async def _add_row(user, event_id=EVENT, events_user_id=999):
 
 @pytest.mark.parametrize(
     "method,url",
-    [("GET", "/events"), ("GET", "/events/1/attendees"), ("POST", "/events/1/interest")],
+    [("GET", "/events"), ("GET", "/events/registrations"), ("GET", "/events/1/attendees"), ("POST", "/events/1/interest")],
 )
 async def test_requires_login(anon, method, url):
     assert (await anon.request(method, url)).status_code == 401
@@ -113,22 +113,32 @@ async def test_feed_unavailable(client, intra):
     assert (await client.post("/events/1/interest")).status_code == 503
 
 
-async def test_feed_follows_42_sign_ups(client, users, intra):
-    intra["mine"].respond(200, json=[{"id": 77, "event_id": EVENT}])
+async def _mine(client) -> list[int]:
+    return (await client.get("/events/registrations")).json()["event_ids"]
+
+
+async def test_feed_does_not_wait_for_42_sign_ups(client, users, intra):
+    await _add_row(users["alice"])
     assert (await client.get("/events")).json()[0]["interested"] is True
+    assert not intra["mine"].called
+
+
+async def test_registrations_follow_42(client, users, intra):
+    intra["mine"].respond(200, json=[{"id": 77, "event_id": EVENT}])
+    assert await _mine(client) == [EVENT]
     assert (await _row(users["alice"])).intra_events_user_id == 77
 
     intra["mine"].respond(200, json=[])  # cancelled on the Intra
     await _add_row(users["alice"], event_id=50)  # not in the feed: left alone
-    assert (await client.get("/events")).json()[0]["interested"] is False
+    assert await _mine(client) == []
     assert await _row(users["alice"]) is None
     assert await _row(users["alice"], 50) is not None
 
 
-async def test_feed_keeps_the_mirror_when_42_cannot_say(client, users, intra):
+async def test_registrations_keep_the_mirror_when_42_cannot_say(client, users, intra):
     await _add_row(users["alice"])
     intra["mine"].respond(500)
-    assert (await client.get("/events")).json()[0]["interested"] is True
+    assert await _mine(client) == [EVENT]
 
 
 async def test_sign_up_and_cancel(client, users, intra, sent):

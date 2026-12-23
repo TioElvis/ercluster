@@ -4,6 +4,9 @@ import asyncio
 
 import pytest
 import respx
+from httpx import ASGITransport, AsyncClient
+
+from app.main import create_app
 
 API = "https://api.intra.42.fr"
 
@@ -82,3 +85,20 @@ async def test_42_rankings_arrive_after_the_first_refresh(client):
     assert _values(body["level"]) == [("alice", 4.26), ("bob", 2.0)]
     assert _values(body["cluster"]) == [("alice", 3600), ("bob", 3600)]
     assert body["correction"] == []  # zero is not ranked
+
+
+async def test_the_snapshot_survives_a_restart(client, intra):
+    await _stats(client, wait_for_42=True)
+    intra.get(url__startswith=f"{API}/v2/users/").respond(500)
+    async with AsyncClient(
+        transport=ASGITransport(app=_new_app(client)), base_url="http://test"
+    ) as restarted:
+        body = (await restarted.get("/students/stats")).json()
+    assert body["intra_ready"] is True
+    assert _values(body["wallet"]) == [("bob", 500), ("alice", 120)]
+
+
+def _new_app(client):
+    app = create_app()
+    app.dependency_overrides = client._transport.app.dependency_overrides
+    return app

@@ -24,6 +24,10 @@ class EventOut(BaseModel):
     interest_count: int = 0
 
 
+class Registrations(BaseModel):
+    event_ids: list[int]  # events the student is signed up to
+
+
 class InterestState(BaseModel):
     interested: bool
     interest_count: int

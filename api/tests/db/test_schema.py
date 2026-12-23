@@ -80,12 +80,14 @@ async def test_deleting_a_user_removes_everything_of_theirs(engine):
 
 def test_migration_matches_the_models():
     script = ScriptDirectory.from_config(Config("alembic.ini"))
-    (revision,) = list(script.walk_revisions())
+    revisions = list(script.walk_revisions())[::-1]  # oldest first
     engine = create_engine("sqlite://")
     with engine.begin() as connection:
         context = MigrationContext.configure(connection)
         with Operations.context(context):
-            revision.module.upgrade()
+            for revision in revisions:
+                revision.module.upgrade()
             assert compare_metadata(context, Base.metadata) == []
-            revision.module.downgrade()
+            for revision in reversed(revisions):
+                revision.module.downgrade()
         assert inspect(connection).get_table_names() == []

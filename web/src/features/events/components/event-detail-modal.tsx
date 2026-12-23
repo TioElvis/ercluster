@@ -12,6 +12,7 @@ import { Linkify } from "@/shared/ui/linkify";
 import { cn } from "@/shared/lib/utils";
 import { eventsApi } from "@/features/events/api"
 import { ApiError } from "@/shared/lib/api";
+import { LoadingText } from "@/shared/ui/loading-text";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { fullDate, timeRange } from "@/shared/lib/time";
 import type { EventItem, InterestState } from "@/features/events/types";
@@ -33,10 +34,13 @@ function InfoRow({
 
 export function EventDetailModal({
   event,
+  checking,
   onOpenChange,
   onInterestChange,
 }: {
   event: EventItem | null;
+  /** The sign-up state is still being read: no toggling yet. */
+  checking: boolean;
   onOpenChange: (open: boolean) => void;
   /** Notifies the parent list so its card stays in sync after a toggle. */
   onInterestChange?: (eventId: number, state: InterestState) => void;
@@ -55,7 +59,7 @@ export function EventDetailModal({
   }, [event?.id, event?.interested, event?.interest_count]);
 
   async function toggleInterest() {
-    if (!event || busy) return;
+    if (!event || busy || checking) return;
     setBusy(true);
     setError(null);
     // Optimistic flip.
@@ -119,14 +123,20 @@ export function EventDetailModal({
 
             <div className="flex flex-col gap-1.5">
               <Button
-                variant={interested ? "primary" : "outline"}
-                className={cn("w-full justify-center", interested && "heart-pop")}
+                variant={interested && !checking ? "primary" : "outline"}
+                className={cn("w-full justify-center", interested && !checking && "heart-pop")}
                 onClick={toggleInterest}
-                disabled={busy}
-                aria-pressed={interested}
+                disabled={busy || checking}
+                aria-pressed={checking ? undefined : interested}
               >
                 <Star className="h-4 w-4" />
-                {interested ? t("eventDetail.interested") : t("eventDetail.interest")}
+                {checking ? (
+                  <LoadingText>{t("eventDetail.checking")}</LoadingText>
+                ) : interested ? (
+                  t("eventDetail.interested")
+                ) : (
+                  t("eventDetail.interest")
+                )}
               </Button>
               <p className="text-center font-mono text-xs text-[var(--text-muted)]">
                 {count === 0

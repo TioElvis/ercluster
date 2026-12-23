@@ -9,33 +9,22 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { EventDetailModal } from "@/features/events/components/event-detail-modal";
 import { EventScopeBadge } from "@/features/events/components/event-scope-badge";
-import { eventsApi } from "@/features/events/api";
+import { useEvents } from "@/features/events/use-events";
 import { ApiError } from "@/shared/lib/api";
 import { useRealtime } from "@/features/realtime/components/realtime-provider";
+import { LoadingText } from "@/shared/ui/loading-text";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { cn } from "@/shared/lib/utils";
 import { dateBlock, timeRange } from "@/shared/lib/time";
-import type { EventInterestEvent, EventItem, InterestState } from "@/features/events/types";
+import type { EventInterestEvent, EventItem } from "@/features/events/types";
 
 export function EventsGrid() {
   const { t } = useI18n();
-  const [events, setEvents] = React.useState<EventItem[] | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [selected, setSelected] = React.useState<EventItem | null>(null);
-
-  const load = React.useCallback(async () => {
-    setError(null);
-    setEvents(null);
-    try {
-      setEvents(await eventsApi.list());
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("eventi.error"));
-    }
-  }, [t]);
-
-  React.useEffect(() => {
-    void load();
-  }, [load]);
+  const { events, setEvents, error, checking, load, applyInterest } = useEvents((err) =>
+    err instanceof ApiError ? err.message : t("eventi.error"),
+  );
+  const [selectedId, setSelectedId] = React.useState<number | null>(null);
+  const selected = events?.find((e) => e.id === selectedId) ?? null;
 
   // Live interest counts from other students.
   useRealtime((raw) => {
@@ -51,24 +40,6 @@ export function EventsGrid() {
         : prev,
     );
   });
-
-  // Keep the grid in sync after this user toggles from the dialog.
-  function applyInterest(eventId: number, state: InterestState) {
-    setEvents((prev) =>
-      prev
-        ? prev.map((e) =>
-            e.id === eventId
-              ? { ...e, interested: state.interested, interest_count: state.interest_count }
-              : e,
-          )
-        : prev,
-    );
-    setSelected((s) =>
-      s && s.id === eventId
-        ? { ...s, interested: state.interested, interest_count: state.interest_count }
-        : s,
-    );
-  }
 
   return (
     <section>
@@ -95,14 +66,21 @@ export function EventsGrid() {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {events.map((ev, i) => (
-            <EventCard key={ev.id} event={ev} index={i} onOpen={() => setSelected(ev)} />
+            <EventCard
+              key={ev.id}
+              event={ev}
+              index={i}
+              checking={checking}
+              onOpen={() => setSelectedId(ev.id)}
+            />
           ))}
         </div>
       )}
 
       <EventDetailModal
         event={selected}
-        onOpenChange={(open) => !open && setSelected(null)}
+        onOpenChange={(open) => !open && setSelectedId(null)}
+        checking={checking}
         onInterestChange={applyInterest}
       />
     </section>
@@ -112,10 +90,12 @@ export function EventsGrid() {
 function EventCard({
   event,
   index,
+  checking,
   onOpen,
 }: {
   event: EventItem;
   index: number;
+  checking: boolean;
   onOpen: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -178,15 +158,21 @@ function EventCard({
       </div>
 
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 font-mono text-xs">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1",
-            event.interested ? "text-[var(--primary)]" : "text-[var(--text-muted)]",
-          )}
-        >
-          <Star className={cn("h-3.5 w-3.5", event.interested && "fill-current")} />
-          {event.interest_count}
-        </span>
+        {checking ? (
+          <span className="text-[var(--text-muted)]">
+            <LoadingText>{t("eventi.checking")}</LoadingText>
+          </span>
+        ) : (
+          <span
+            className={cn(
+              "inline-flex items-center gap-1",
+              event.interested ? "text-[var(--primary)]" : "text-[var(--text-muted)]",
+            )}
+          >
+            <Star className={cn("h-3.5 w-3.5", event.interested && "fill-current")} />
+            {event.interest_count}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1 text-[var(--primary)]">
           {t("eventi.details")} <ChevronRight className="h-3.5 w-3.5" />
         </span>

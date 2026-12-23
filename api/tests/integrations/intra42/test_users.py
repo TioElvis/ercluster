@@ -47,11 +47,9 @@ async def test_stats_snapshot_and_total_failure(intra, settings):
     _mock_alice(intra)
     intra.get(f"{API}/v2/users/bob").mock(return_value=Response(404))
     stats = IntraStats(settings)
-    await stats.refresh(["alice", "bob"])
-    snapshot = stats.get([])
+    snapshot = await stats.fetch(["alice", "bob"])
     assert snapshot.wallet == {"alice": 30} and snapshot.cluster == {"alice": 3600}
-    await stats.refresh(["bob"])
-    assert stats.get([]) is snapshot
+    assert await stats.fetch(["bob"]) is None  # nothing to replace the old one with
 
 
 async def test_profile_reads_nested_payload(intra, settings):

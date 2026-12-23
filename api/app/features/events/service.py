@@ -24,20 +24,10 @@ from .schemas import EventAttendee, EventOut, InterestState
 async def list_upcoming(
     session: AsyncSession, provider: IntraEvents, user: User
 ) -> list[EventOut]:
-    """Upcoming events with this student's sign-up state."""
-    user_id, login = user.id, user.login
+    """Upcoming events with the sign-ups we already know about: never waits for
+    42 to say which ones are the student's (see ``my_registrations``)."""
     feed = await provider.upcoming()
-    ids = [event.id for event in feed]
-    registrations = await provider.registrations(login, ids)
-    if registrations is not None:  # None: 42 couldn't say, keep what we have
-        await reconcile(session, user_id, ids, registrations)
-    mine = set(
-        await session.scalars(
-            select(EventInterest.event_id).where(
-                EventInterest.user_id == user_id, EventInterest.event_id.in_(ids)
-            )
-        )
-    )
+    mine = await _mirrored(session, user.id, [event.id for event in feed])
     return [
         EventOut.model_validate(event).model_copy(
             update={
@@ -47,6 +37,28 @@ async def list_upcoming(
         )
         for event in feed
     ]
+
+
+async def my_registrations(
+    session: AsyncSession, provider: IntraEvents, user: User
+) -> list[int]:
+    """The events in the feed the student is signed up to, checked on 42."""
+    user_id, login = user.id, user.login
+    ids = [event.id for event in await provider.upcoming()]
+    registrations = await provider.registrations(login, ids)
+    if registrations is not None:  # None: 42 couldn't say, keep what we have
+        await reconcile(session, user_id, ids, registrations)
+    return sorted(await _mirrored(session, user_id, ids))
+
+
+async def _mirrored(session: AsyncSession, user_id, event_ids: list[int]) -> set[int]:
+    return set(
+        await session.scalars(
+            select(EventInterest.event_id).where(
+                EventInterest.user_id == user_id, EventInterest.event_id.in_(event_ids)
+            )
+        )
+    )
 
 
 async def reconcile(

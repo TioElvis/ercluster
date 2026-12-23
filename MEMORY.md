@@ -19,8 +19,10 @@ The old app was still the live one: run the script again when switching over. It
 only adds new rows; edits and deletions made on the old side are not carried.
 
 ## Open points
-- **Events:** could be refreshed in the background and sign-ups answered from the
-  database (proposed; the user chose to leave it as it is for now).
+- **Events:** `GET /events` no longer waits for the student's sign-ups (the web
+  reads them from `/events/registrations`). The feed itself is still fetched from
+  42 on demand: a cold or expired cache can be slow (a 524 was seen once in
+  production). Refreshing it in the background is proposed, not done.
 - **Cloudflare:** `42api` 0.1.6 sends httpx's default User-Agent, which
   api.intra.42.fr may reject with 403 from datacenter IPs. Events, profiles,
   stats and sign-up go through it; OAuth uses our own User-Agent and is fine.

@@ -6,6 +6,7 @@ from .core.models import Base
 from .features.content.models import ContentUpload
 from .features.events.models import EventInterest
 from .features.follows.models import Follow
+from .features.leaderboards.models import StatsCache
 from .features.notifications.models import Notification, PushSubscription
 from .features.posts.models import (
     Comment,
@@ -30,5 +31,6 @@ __all__ = [
     "PostLike",
     "PostRSVP",
     "PushSubscription",
+    "StatsCache",
     "User",
 ]

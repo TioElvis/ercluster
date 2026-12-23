@@ -1,15 +1,15 @@
 """Background-refreshed snapshot for the leaderboards.
 
 Wallet, level, evaluation points and cluster time exist only on 42 and cost two
-calls per student, so they are not fetched per page view. Readers always get the
-last good snapshot; a failed refresh keeps it.
+calls per student, so they are not fetched per page view but in the background.
+The caller keeps the last good snapshot; a failed refresh returns nothing.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
-import time
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -37,23 +37,29 @@ class StatsSnapshot:
 class IntraStats:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
-        self._snapshot: StatsSnapshot | None = None
-        self._fetched_at = 0.0
         self._task: asyncio.Task[None] | None = None
 
-    def get(self, logins: list[str]) -> StatsSnapshot | None:
-        """The current snapshot (None before the first build), starting a
-        background refresh when it is missing or stale."""
-        stale = (
-            self._snapshot is None
-            or time.monotonic() - self._fetched_at >= self._settings.stats_refresh_seconds
-        )
+    def refresh_in_background(
+        self, logins: list[str], save: Callable[[StatsSnapshot], Awaitable[None]]
+    ) -> None:
+        """Build a new snapshot and hand it to ``save``, one build at a time."""
         running = self._task is not None and not self._task.done()
-        if stale and not running and logins:
-            self._task = asyncio.create_task(self.refresh(list(logins)))
-        return self._snapshot
+        if not running and logins:
+            self._task = asyncio.create_task(self._refresh(list(logins), save))
 
-    async def refresh(self, logins: list[str]) -> None:
+    async def _refresh(
+        self, logins: list[str], save: Callable[[StatsSnapshot], Awaitable[None]]
+    ) -> None:
+        snapshot = await self.fetch(logins)
+        if snapshot is None:
+            return
+        try:
+            await save(snapshot)
+        except Exception:  # noqa: BLE001 - a background job must never crash the app
+            logger.warning("Couldn't save the stats snapshot", exc_info=True)
+
+    async def fetch(self, logins: list[str]) -> StatsSnapshot | None:
+        """A new snapshot, or None if 42 gave nothing."""
         snapshot = StatsSnapshot()
         succeeded = 0
         limit = asyncio.Semaphore(_CONCURRENCY)
@@ -84,10 +90,9 @@ class IntraStats:
                 await asyncio.gather(*(one(client, login) for login in logins))
         except Exception:  # noqa: BLE001 - a background job must never crash the app
             logger.warning("Stats refresh failed", exc_info=True)
-            return
+            return None
 
-        if not succeeded:  # 42 is down: keep the previous snapshot
+        if not succeeded:  # 42 is down
             logger.warning("Stats refresh got no data; keeping the old snapshot")
-            return
-        self._snapshot = snapshot
-        self._fetched_at = time.monotonic()
+            return None
+        return snapshot

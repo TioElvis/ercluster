@@ -13,6 +13,7 @@ from ..follows import service as follows
 from ..posts import activity
 from ..users import service as users
 from ..users.models import User
+from . import snapshot as saved
 from .schemas import Standing, StatRow, StatsOut
 
 TOP_N = 10
@@ -53,7 +54,7 @@ async def build(
     }
     recent = await users.recently_updated(session, settings.stats_max_users)
     students = {u.login: u for u in recent}
-    snapshot = intra.get(list(students))  # may start a background refresh
+    snapshot = await saved.current(session, settings, intra, list(students))
     if snapshot is not None:
         for name in ("wallet", "cluster", "level", "correction"):
             rankings[name] = rank(getattr(snapshot, name), students)

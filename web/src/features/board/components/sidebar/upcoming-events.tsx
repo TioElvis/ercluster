@@ -3,9 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 
-import { eventsApi } from "@/features/events/api";
 import { EventDetailModal } from "@/features/events/components/event-detail-modal";
-import type { EventItem } from "@/features/events/types";
+import { useEvents } from "@/features/events/use-events";
 import { Window, WindowBar } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { dateBlock } from "@/shared/lib/time";
@@ -13,24 +12,11 @@ import { useI18n } from "@/shared/providers/i18n-provider";
 
 export function UpcomingEvents() {
   const { t, lang } = useI18n();
-  const [events, setEvents] = React.useState<EventItem[] | null>(null);
-  const [failed, setFailed] = React.useState(false);
-  const [selected, setSelected] = React.useState<EventItem | null>(null);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    eventsApi
-      .list()
-      .then((list) => {
-        if (!cancelled) setEvents(list.slice(0, 3));
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { events: all, error, checking, applyInterest } = useEvents(() => "");
+  const events = all?.slice(0, 3) ?? null;
+  const failed = error !== null;
+  const [selectedId, setSelectedId] = React.useState<number | null>(null);
+  const selected = all?.find((e) => e.id === selectedId) ?? null;
 
   return (
     <>
@@ -55,7 +41,7 @@ export function UpcomingEvents() {
             <button
               key={ev.id}
               type="button"
-              onClick={() => setSelected(ev)}
+              onClick={() => setSelectedId(ev.id)}
               aria-label={t("sidebar.openEvent", { name: ev.name ?? t("sidebar.eventFallback") })}
               className="flex w-full items-center gap-3 border border-[var(--border-subtle)] p-2 text-left transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-2)] rounded-[var(--radius-inner)]"
             >
@@ -84,23 +70,9 @@ export function UpcomingEvents() {
     </Window>
     <EventDetailModal
       event={selected}
-      onOpenChange={(open) => !open && setSelected(null)}
-      onInterestChange={(id, state) => {
-        setEvents((prev) =>
-          prev
-            ? prev.map((e) =>
-                e.id === id
-                  ? { ...e, interested: state.interested, interest_count: state.interest_count }
-                  : e,
-              )
-            : prev,
-        );
-        setSelected((s) =>
-          s && s.id === id
-            ? { ...s, interested: state.interested, interest_count: state.interest_count }
-            : s,
-        );
-      }}
+      checking={checking}
+      onOpenChange={(open) => !open && setSelectedId(null)}
+      onInterestChange={applyInterest}
     />
     </>
   );
