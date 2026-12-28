@@ -5,7 +5,10 @@ import * as React from "react";
 import { boardApi } from "@/features/board/api";
 import { applyLiveEvent, asBoardEvent } from "@/features/board/live";
 import type { Post } from "@/features/board/types";
-import { useRealtime } from "@/features/realtime/components/realtime-provider";
+import {
+  useRealtime,
+  useReconnect,
+} from "@/features/realtime/components/realtime-provider";
 import { Window, WindowBar } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useI18n } from "@/shared/providers/i18n-provider";
@@ -25,13 +28,18 @@ export function CommunityEvents({
   const refetch = React.useCallback(() => {
     boardApi
       .listPosts({ postType: "poll", limit: 3 })
-      .then((page) => setPolls(page.items))
+      .then((page) => {
+        setPolls(page.items);
+        setFailed(false);
+      })
       .catch(() => setFailed(true));
   }, []);
 
   React.useEffect(() => {
     refetch();
   }, [refetch]);
+
+  useReconnect(refetch);
 
   // Live: keep the teaser in sync with new/updated/removed/voted polls.
   useRealtime((raw) => {

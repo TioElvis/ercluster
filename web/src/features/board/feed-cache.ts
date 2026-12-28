@@ -15,7 +15,7 @@ export interface FeedSnapshot {
 }
 
 // The feed as it was left to open a post, tied to that history entry: only going
-// back to it restores it, a fresh visit to the Bacheca reloads.
+// back to it restores it (then refreshed quietly), a fresh visit reloads.
 let saved: { key: number; snapshot: FeedSnapshot } | null = null;
 
 export function saveFeed(snapshot: FeedSnapshot) {

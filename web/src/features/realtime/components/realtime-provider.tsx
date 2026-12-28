@@ -10,6 +10,7 @@ type Handler = (event: RealtimeEvent) => void;
 
 interface RealtimeContextValue {
   subscribe: (handler: Handler) => () => void;
+  onReconnect: (handler: () => void) => () => void;
 }
 
 const RealtimeContext = React.createContext<RealtimeContextValue | null>(null);
@@ -24,8 +25,9 @@ function websocketUrl(): string {
 
 /**
  * Opens one authenticated WebSocket while a student is logged in and fans each
- * incoming event out to subscribers. Reconnects with exponential backoff and
- * closes cleanly on logout/unmount.
+ * incoming event out to subscribers. Reconnects with exponential backoff, tells
+ * subscribers so they can reload what they missed, and closes cleanly on
+ * logout/unmount.
  */
 export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const { status } = useAuth();
@@ -38,12 +40,21 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const reconnectListeners = React.useRef<Set<() => void>>(new Set());
+  const onReconnect = React.useCallback((handler: () => void) => {
+    reconnectListeners.current.add(handler);
+    return () => {
+      reconnectListeners.current.delete(handler);
+    };
+  }, []);
+
   React.useEffect(() => {
     if (status !== "authenticated") return;
 
     let socket: WebSocket | null = null;
     let disposed = false;
     let attempt = 0;
+    let opened = false;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
     const connect = () => {
@@ -55,7 +66,18 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       socket.onopen = () => {
+        // Events may have been lost if this is not the first try.
+        const missed = opened || attempt > 0;
+        opened = true;
         attempt = 0;
+        if (!missed) return;
+        reconnectListeners.current.forEach((handler) => {
+          try {
+            handler();
+          } catch {
+            /* a bad subscriber must not break the others */
+          }
+        });
       };
       socket.onmessage = (ev) => {
         let parsed: RealtimeEvent;
@@ -119,7 +141,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     };
   }, [status]);
 
-  const value = React.useMemo(() => ({ subscribe }), [subscribe]);
+  const value = React.useMemo(() => ({ subscribe, onReconnect }), [subscribe, onReconnect]);
   return <RealtimeContext.Provider value={value}>{children}</RealtimeContext.Provider>;
 }
 
@@ -132,5 +154,17 @@ export function useRealtime(handler: Handler): void {
   React.useEffect(() => {
     if (!ctx) return;
     return ctx.subscribe((event) => ref.current(event));
+  }, [ctx]);
+}
+
+/** Called when the socket comes back, to reload what was missed meanwhile. */
+export function useReconnect(handler: () => void): void {
+  const ctx = React.useContext(RealtimeContext);
+  const ref = React.useRef(handler);
+  ref.current = handler;
+
+  React.useEffect(() => {
+    if (!ctx) return;
+    return ctx.onReconnect(() => ref.current());
   }, [ctx]);
 }

@@ -6,13 +6,16 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/components/auth-provider";
-import { useRealtime } from "@/features/realtime/components/realtime-provider";
+import {
+  useRealtime,
+  useReconnect,
+} from "@/features/realtime/components/realtime-provider";
 import { ApiError } from "@/shared/lib/api";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { boardApi } from "./api";
 import { restoreFeed, saveFeed, type PostPatch } from "./feed-cache";
 import { applyLiveEvent, asBoardEvent } from "./live";
-import type { LikeState, PollOption, Post, PostCategory, RsvpState } from "./types";
+import type { BoardEvent, LikeState, PollOption, Post, PostCategory, RsvpState } from "./types";
 import type { PostFormValues } from "./components/post-form/post-form";
 import { toPostBody } from "./components/post-form/post-body";
 
@@ -78,7 +81,11 @@ export function useFeed() {
     });
   }, []);
 
+  // Bumped when the list is replaced, so answers for the old one are dropped.
+  const generation = React.useRef(0);
+
   const load = React.useCallback(async () => {
+    generation.current++;
     setLoading(true);
     setError(null);
     try {
@@ -136,6 +143,7 @@ export function useFeed() {
   const loadMore = React.useCallback(async () => {
     if (loading || loadingMore || !hasMore || cursor == null) return;
     setLoadingMore(true);
+    const started = generation.current;
     try {
       const page = await boardApi.listPosts({
         categories: categories.size ? [...categories] : undefined,
@@ -144,6 +152,7 @@ export function useFeed() {
         cursor,
         limit: PAGE_SIZE,
       });
+      if (started !== generation.current) return;
       setPosts((prev) => {
         const seen = new Set(prev.map((p) => p.id));
         return [...prev, ...page.items.filter((p) => !seen.has(p.id))];
@@ -156,6 +165,71 @@ export function useFeed() {
       setLoadingMore(false);
     }
   }, [loading, loadingMore, hasMore, cursor, categories, pollsOnly, q]);
+
+  function applyToList(list: Post[], event: BoardEvent): Post[] {
+    if (event.type === "post.created") {
+      const incoming = event.data;
+      if (list.some((p) => p.id === incoming.id)) return list; // de-dupe own echo
+      if (!matchesFilter(incoming) || !matchesQuery(incoming)) return list;
+      return [{ ...incoming, is_mine: incoming.author.id === user?.id }, ...list];
+    }
+    if (event.type === "post.deleted") return list.filter((p) => p.id !== event.data.id);
+    const next = list.map((p) => applyLiveEvent(p, event, user?.id));
+    return event.type === "post.updated" ? next.filter(matchesFilter) : next;
+  }
+
+  // Events received during a resync, replayed on its (possibly older) answer.
+  const buffered = React.useRef<BoardEvent[] | null>(null);
+
+  // Live updates from other students (and echoes of our own actions).
+  useRealtime((raw) => {
+    const event = asBoardEvent(raw);
+    buffered.current?.push(event);
+    setPosts((prev) => applyToList(prev, event));
+  });
+
+  // Reload as many posts as are shown, without skeletons, so the reader stays
+  // where they are. For a list that may have missed events.
+  async function resync() {
+    if (loading) return;
+    const started = ++generation.current;
+    const events: BoardEvent[] = [];
+    buffered.current = events;
+    let items: Post[] = [];
+    let next: string | null = null;
+    try {
+      do {
+        const page = await boardApi.listPosts({
+          categories: categories.size ? [...categories] : undefined,
+          postType: pollsOnly ? "poll" : undefined,
+          q: q || undefined,
+          cursor: next,
+          limit: PAGE_SIZE,
+        });
+        items.push(...page.items);
+        next = page.next_cursor;
+      } while (next != null && items.length < posts.length);
+    } catch {
+      return; // keep what is shown
+    }
+    if (started !== generation.current) return;
+    generation.current++;
+    buffered.current = null;
+    items = events.reduce(applyToList, items);
+    setPosts(items);
+    setCursor(next);
+    setHasMore(next != null);
+    setError(null);
+  }
+
+  useReconnect(() => void resync());
+
+  // A restored feed missed what happened while the reader was away.
+  const resyncRef = React.useRef(resync);
+  resyncRef.current = resync;
+  React.useEffect(() => {
+    if (restored) void resyncRef.current();
+  }, [restored]);
 
   // Infinite scroll: a sentinel near the bottom triggers loading older posts.
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
@@ -175,22 +249,6 @@ export function useFeed() {
   function patchPost(id: string, patch: PostPatch) {
     setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   }
-
-  // Live updates from other students (and echoes of our own actions).
-  useRealtime((raw) => {
-    const event = asBoardEvent(raw);
-    setPosts((prev) => {
-      if (event.type === "post.created") {
-        const incoming = event.data;
-        if (prev.some((p) => p.id === incoming.id)) return prev; // de-dupe own echo
-        if (!matchesFilter(incoming) || !matchesQuery(incoming)) return prev;
-        return [{ ...incoming, is_mine: incoming.author.id === user?.id }, ...prev];
-      }
-      if (event.type === "post.deleted") return prev.filter((p) => p.id !== event.data.id);
-      const next = prev.map((p) => applyLiveEvent(p, event, user?.id));
-      return event.type === "post.updated" ? next.filter(matchesFilter) : next;
-    });
-  });
 
   function handleLike(post: Post, state: LikeState) {
     patchPost(post.id, { liked_by_me: state.liked, like_count: state.like_count });

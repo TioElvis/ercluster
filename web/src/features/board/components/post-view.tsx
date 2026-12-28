@@ -22,7 +22,10 @@ import { relativeTime } from "@/shared/lib/time";
 import { boardApi } from "@/features/board/api";
 import { applyLiveEvent, asBoardEvent, upsertComment } from "@/features/board/live";
 import { ApiError } from "@/shared/lib/api";
-import { useRealtime } from "@/features/realtime/components/realtime-provider";
+import {
+  useRealtime,
+  useReconnect,
+} from "@/features/realtime/components/realtime-provider";
 import { useAuth } from "@/features/auth/components/auth-provider";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { useGoBack } from "@/shared/lib/use-go-back";
@@ -100,6 +103,19 @@ export function PostView({ postId }: { postId: string }) {
       }
       return next;
     });
+  });
+
+  // After a lost connection: reload quietly; the post may be gone by now.
+  useReconnect(() => {
+    boardApi
+      .getPost(postId)
+      .then((d) => {
+        setDetail(d);
+        setError(null);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 404) leave();
+      });
   });
 
   function patch(change: (d: PostDetail) => Partial<PostDetail>) {

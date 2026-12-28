@@ -12,7 +12,10 @@ import { EventScopeBadge } from "@/features/events/components/event-scope-badge"
 import { useEvents } from "@/features/events/use-events";
 import { plainText } from "@/features/events/plain-text";
 import { ApiError } from "@/shared/lib/api";
-import { useRealtime } from "@/features/realtime/components/realtime-provider";
+import {
+  useRealtime,
+  useReconnect,
+} from "@/features/realtime/components/realtime-provider";
 import { LoadingText } from "@/shared/ui/loading-text";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { cn } from "@/shared/lib/utils";
@@ -21,11 +24,13 @@ import type { EventInterestEvent, EventItem } from "@/features/events/types";
 
 export function EventsGrid() {
   const { t } = useI18n();
-  const { events, setEvents, error, checking, load, applyInterest } = useEvents((err) =>
+  const { events, setEvents, error, checking, load, refresh, applyInterest } = useEvents((err) =>
     err instanceof ApiError ? err.message : t("eventi.error"),
   );
   const [selectedId, setSelectedId] = React.useState<number | null>(null);
   const selected = events?.find((e) => e.id === selectedId) ?? null;
+
+  useReconnect(() => void (error ? load() : refresh()));
 
   // Live interest counts from other students.
   useRealtime((raw) => {
