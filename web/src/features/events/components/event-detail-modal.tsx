@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Calendar, Clock, MapPin, Users, Tag, Star } from "lucide-react";
 
@@ -8,7 +9,7 @@ import { DialogContent } from "@/shared/ui/dialog";
 import { EventScopeBadge } from "./event-scope-badge";
 import { EventAttendees } from "./event-attendees";
 import { Button } from "@/shared/ui/button";
-import { Linkify } from "@/shared/ui/linkify";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import { eventsApi } from "@/features/events/api"
 import { ApiError } from "@/shared/lib/api";
@@ -16,6 +17,12 @@ import { LoadingText } from "@/shared/ui/loading-text";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { fullDate, timeRange } from "@/shared/lib/time";
 import type { EventItem, InterestState } from "@/features/events/types";
+
+// react-markdown + remark-gfm are heavy and only needed once an event is open.
+const EventDescription = dynamic(
+  () => import("./event-description").then((m) => m.EventDescription),
+  { ssr: false, loading: () => <Skeleton className="h-24 w-full" /> },
+);
 
 function InfoRow({
   icon: Icon,
@@ -113,9 +120,7 @@ export function EventDetailModal({
 
             {event.description && (
               <div className="border-t border-[var(--border-subtle)] pt-3">
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                  <Linkify>{event.description}</Linkify>
-                </p>
+                <EventDescription source={event.description} />
               </div>
             )}
 

@@ -10,6 +10,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { EventDetailModal } from "@/features/events/components/event-detail-modal";
 import { EventScopeBadge } from "@/features/events/components/event-scope-badge";
 import { useEvents } from "@/features/events/use-events";
+import { plainText } from "@/features/events/plain-text";
 import { ApiError } from "@/shared/lib/api";
 import { useRealtime } from "@/features/realtime/components/realtime-provider";
 import { LoadingText } from "@/shared/ui/loading-text";
@@ -132,7 +133,7 @@ function EventCard({
           </div>
           {event.description && (
             <p className="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">
-              {event.description}
+              {plainText(event.description)}
             </p>
           )}
         </div>
