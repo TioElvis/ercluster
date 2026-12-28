@@ -10,6 +10,7 @@ import { LikeButton } from "./like-button";
 import { PollBox } from "./poll-box";
 import { ShareButton } from "./share-button";
 import { relativeTime } from "@/shared/lib/time";
+import type { PeopleTarget } from "@/features/board/people";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import type { LikeState, PollOption, Post, RsvpState } from "@/features/board/types";
 
@@ -22,7 +23,7 @@ export function PostCard({
   onDelete,
   onRsvp,
   onPoll,
-  onOpenAttendees,
+  onOpenPeople,
 }: {
   post: Post;
   index?: number;
@@ -32,7 +33,7 @@ export function PostCard({
   onDelete: (post: Post) => void;
   onRsvp: (post: Post, state: RsvpState) => void;
   onPoll: (post: Post, options: PollOption[]) => void;
-  onOpenAttendees: (post: Post) => void;
+  onOpenPeople: (target: PeopleTarget) => void;
 }) {
   const { t, lang } = useI18n();
   const isPoll = post.post_type === "poll";
@@ -136,7 +137,7 @@ export function PostCard({
             post={post}
             onRsvpChange={(_id, state) => onRsvp(post, state)}
             onPollChange={(_id, options) => onPoll(post, options)}
-            onOpenAttendees={() => onOpenAttendees(post)}
+            onOpenPeople={onOpenPeople}
           />
         )}
       </div>

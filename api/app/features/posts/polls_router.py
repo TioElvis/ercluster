@@ -26,7 +26,16 @@ async def toggle_rsvp(session: SessionDep, user: CurrentUser, post_id: UUID) -> 
 async def list_attendees(
     session: SessionDep, user: CurrentUser, post_id: UUID
 ) -> list[UserPublic]:
-    return await polls.list_attendees(session, post_id=post_id)
+    return await polls.list_attendees(session, post_id=post_id, viewer_id=user.id)
+
+
+@router.get("/{post_id}/poll/options/{option_id}/voters", response_model=list[UserPublic])
+async def list_voters(
+    session: SessionDep, user: CurrentUser, post_id: UUID, option_id: UUID
+) -> list[UserPublic]:
+    return await polls.list_voters(
+        session, post_id=post_id, option_id=option_id, viewer_id=user.id
+    )
 
 
 @router.post(

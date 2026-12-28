@@ -8,15 +8,16 @@ import { DialogContent } from "@/shared/ui/dialog";
 import { Avatar } from "@/features/users/components/avatar";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { boardApi } from "@/features/board/api";
+import type { PeopleTarget } from "@/features/board/people";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import type { UserPublic } from "@/features/users/types";
 
-/** CHI_CE_STA.EXE — the list of students who clicked "Ci sto!". */
+/** CHI_CE_STA.EXE — who clicked "Ci sto!", or who voted one option. */
 export function AttendeesDialog({
-  postId,
+  target,
   onOpenChange,
 }: {
-  postId: string | null;
+  target: PeopleTarget | null;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useI18n();
@@ -24,15 +25,15 @@ export function AttendeesDialog({
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (postId == null) {
+    if (target == null) {
       setPeople(null);
       return;
     }
     let cancelled = false;
     setPeople(null);
     setError(null);
-    boardApi
-      .listAttendees(postId)
+    const { postId, optionId } = target;
+    (optionId ? boardApi.listVoters(postId, optionId) : boardApi.listAttendees(postId))
       .then((list) => {
         if (!cancelled) setPeople(list);
       })
@@ -42,11 +43,11 @@ export function AttendeesDialog({
     return () => {
       cancelled = true;
     };
-  }, [postId, t]);
+  }, [target, t]);
 
   return (
-    <DialogPrimitive.Root open={postId != null} onOpenChange={onOpenChange}>
-      <DialogContent title={t("attendees.title")} barTitle={t("attendees.bar")}>
+    <DialogPrimitive.Root open={target != null} onOpenChange={onOpenChange}>
+      <DialogContent title={target?.optionText ?? t("attendees.title")} barTitle={t("attendees.bar")}>
         {error && (
           <p className="font-mono text-sm text-[var(--primary)]" role="alert">
             {error}

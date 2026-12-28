@@ -37,6 +37,7 @@ class PostCreate(BaseModel):
     max_participants: int | None = Field(default=None, ge=1, le=PARTICIPANTS_MAX)
     poll_mode: PollMode = PollMode.ATTENDANCE
     poll_multi: bool = False  # options polls only
+    poll_public: bool | None = False  # everyone sees the names, not only the author
     options: list[str] = Field(default_factory=list, max_length=50)
     participate: bool = True  # the author joins their own attendance poll
 
@@ -53,9 +54,11 @@ class PostCreate(BaseModel):
     @model_validator(mode="after")
     def _poll_fields(self) -> "PostCreate":
         """Drop what doesn't apply to the kind of post, then check the rest."""
+        self.poll_public = bool(self.poll_public)  # new polls are never NULL
         is_options = self.post_type is PostType.POLL and self.poll_mode is PollMode.OPTIONS
         if self.post_type is PostType.POST:
             self.poll_mode = PollMode.ATTENDANCE
+            self.poll_public = None
         if self.post_type is PostType.POST or is_options:
             self.max_participants = None
         if not is_options:
@@ -158,6 +161,7 @@ class PostOut(BaseModel):
     max_participants: int | None = None
     poll_mode: PollMode = PollMode.ATTENDANCE
     poll_multi: bool = False
+    poll_public: bool | None = None
     poll_options: list[PollOptionOut] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime

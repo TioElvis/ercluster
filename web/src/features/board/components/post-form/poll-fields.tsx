@@ -40,6 +40,8 @@ export function PollFields({
     setPollMulti,
     participate,
     setParticipate,
+    pollPublic,
+    setPollPublic,
   } = draft;
   const isOptions = pollMode === "options";
   const isAttendance = pollMode === "attendance";
@@ -206,6 +208,25 @@ export function PollFields({
                   {t("postForm.participateLabel")}
                 </label>
               )}
+            </div>
+          )}
+
+          {/* Who sees the names — fixed once published. */}
+          {!isEditing && (
+            <div>
+              <label className="flex cursor-pointer items-center gap-2 font-mono text-xs">
+                <input
+                  type="checkbox"
+                  name="pollPublic"
+                  checked={pollPublic}
+                  onChange={(e) => setPollPublic(e.target.checked)}
+                  className="h-3.5 w-3.5 accent-[var(--primary)]"
+                />
+                {t("postForm.publicLabel")}
+              </label>
+              <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                {pollPublic ? t("postForm.publicOnHint") : t("postForm.publicOffHint")}
+              </p>
             </div>
           )}
     </>

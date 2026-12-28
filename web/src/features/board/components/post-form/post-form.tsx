@@ -20,6 +20,7 @@ export interface PostFormValues {
   maxParticipants: number | null;
   pollMode: PollMode;
   pollMulti: boolean;
+  pollPublic: boolean;
   options: string[];
   participate: boolean;
 }
@@ -56,7 +57,7 @@ export function PostForm({
   const { reset: resetPoll } = poll;
   React.useEffect(() => resetPoll(editing), [editing, resetPoll]);
 
-  const { pollMode, pollMulti, participate, options } = poll;
+  const { pollMode, pollMulti, pollPublic, participate, options } = poll;
   const isOptions = isPoll && pollMode === "options";
   const isAttendance = isPoll && pollMode === "attendance";
 
@@ -100,6 +101,7 @@ export function PostForm({
         maxParticipants: computeMaxParticipants(),
         pollMode: isPoll ? pollMode : "attendance",
         pollMulti: isOptions ? pollMulti : false,
+        pollPublic: isPoll && pollPublic,
         options: isOptions && !isEditing ? trimmedOptions : [],
         participate: isAttendance ? participate : true,
       });

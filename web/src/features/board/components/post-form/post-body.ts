@@ -10,6 +10,7 @@ export function toPostBody(values: PostFormValues) {
     max_participants: values.maxParticipants,
     poll_mode: values.pollMode,
     poll_multi: values.pollMulti,
+    poll_public: values.pollPublic,
     options: values.options,
     participate: values.participate,
   };

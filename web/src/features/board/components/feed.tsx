@@ -14,6 +14,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import { AttendeesDialog } from "./attendees-dialog";
+import type { PeopleTarget } from "@/features/board/people";
 import { CategoryPills } from "./category-pills";
 import { PostCard } from "./post-card";
 import { PostFormModal } from "./post-form/post-form-modal";
@@ -48,7 +49,7 @@ export function Feed() {
 
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Post | null>(null);
-  const [attendeesPostId, setAttendeesPostId] = React.useState<string | null>(null);
+  const [people, setPeople] = React.useState<PeopleTarget | null>(null);
   const [pendingDelete, setPendingDelete] = React.useState<Post | null>(null);
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const filtering = categories.size > 0 || pollsOnly;
@@ -175,7 +176,7 @@ export function Feed() {
                   onLike={handleLike}
                   onRsvp={handleRsvp}
                   onPoll={handlePoll}
-                  onOpenAttendees={(p) => setAttendeesPostId(p.id)}
+                  onOpenPeople={setPeople}
                   onEdit={(p) => {
                     setEditing(p);
                     setFormOpen(true);
@@ -223,8 +224,8 @@ export function Feed() {
         onSubmit={(values) => submitPost(values, editing)}
       />
       <AttendeesDialog
-        postId={attendeesPostId}
-        onOpenChange={(open) => !open && setAttendeesPostId(null)}
+        target={people}
+        onOpenChange={(open) => !open && setPeople(null)}
       />
       <ConfirmDialog
         open={pendingDelete != null}

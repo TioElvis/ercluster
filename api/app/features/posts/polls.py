@@ -12,7 +12,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ...core.errors import ConflictError, NotFoundError
+from ...core.errors import ConflictError, ForbiddenError, NotFoundError
+from ..users.models import User
 from ..users.schemas import UserPublic
 from .models import PollMode, PollOption, PollVote, Post, PostCategory, PostRSVP, PostType
 from .schemas import TEAM_MAX, PollOptionOut, PollState, PostOut, RsvpState
@@ -102,9 +103,22 @@ async def toggle_rsvp(session: AsyncSession, *, post_id: UUID, user_id: UUID) ->
     return RsvpState(joined=joined, rsvp_count=count, rsvp_full=full)
 
 
-async def list_attendees(session: AsyncSession, *, post_id: UUID) -> list[UserPublic]:
-    if await session.get(Post, post_id) is None:
+def _check_can_see_names(post: Post, viewer_id: UUID) -> None:
+    if post.poll_public is None:
+        allowed = post.poll_mode is PollMode.ATTENDANCE
+    else:
+        allowed = post.poll_public or post.author_id == viewer_id
+    if not allowed:
+        raise ForbiddenError("I nomi di questo sondaggio non sono visibili.")
+
+
+async def list_attendees(
+    session: AsyncSession, *, post_id: UUID, viewer_id: UUID
+) -> list[UserPublic]:
+    post = await session.get(Post, post_id)
+    if post is None:
         raise NotFoundError("Post non trovato.")
+    _check_can_see_names(post, viewer_id)
     rsvps = await session.scalars(
         select(PostRSVP)
         .options(selectinload(PostRSVP.user))
@@ -112,6 +126,23 @@ async def list_attendees(session: AsyncSession, *, post_id: UUID) -> list[UserPu
         .order_by(PostRSVP.created_at)
     )
     return [UserPublic.model_validate(r.user) for r in rsvps]
+
+
+async def list_voters(
+    session: AsyncSession, *, post_id: UUID, option_id: UUID, viewer_id: UUID
+) -> list[UserPublic]:
+    post = await session.get(Post, post_id)
+    option = await session.get(PollOption, option_id)
+    if post is None or option is None or option.post_id != post_id:
+        raise NotFoundError("Opzione non trovata")
+    _check_can_see_names(post, viewer_id)
+    voters = await session.scalars(
+        select(User)
+        .join(PollVote, PollVote.user_id == User.id)
+        .where(PollVote.option_id == option_id)
+        .order_by(PollVote.created_at)
+    )
+    return [UserPublic.model_validate(u) for u in voters]
 
 
 async def vote(

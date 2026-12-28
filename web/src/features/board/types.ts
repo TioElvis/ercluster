@@ -43,6 +43,8 @@ export interface Post {
   max_participants: number | null;
   poll_mode: PollMode;
   poll_multi: boolean;
+  /** Who sees the names: everyone or the author. Null on polls older than the choice. */
+  poll_public: boolean | null;
   poll_options: PollOption[];
   created_at: string;
   updated_at: string;

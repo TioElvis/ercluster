@@ -13,6 +13,7 @@ import { CommentList } from "./comment-list";
 import { PollBox } from "./poll-box";
 import { ShareButton } from "./share-button";
 import { AttendeesDialog } from "./attendees-dialog";
+import type { PeopleTarget } from "@/features/board/people";
 import { patchSavedPost, removeSavedPost } from "@/features/board/feed-cache";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Linkify } from "@/shared/ui/linkify";
@@ -31,7 +32,7 @@ import type { Comment, LikeState, PollOption, PostDetail, RsvpState } from "@/fe
 export function PostView({ postId }: { postId: string }) {
   const router = useRouter();
   const goBack = useGoBack();
-  const [attendeesPostId, setAttendeesPostId] = React.useState<string | null>(null);
+  const [people, setPeople] = React.useState<PeopleTarget | null>(null);
   const { user } = useAuth();
   const { t, lang } = useI18n();
   const [detail, setDetail] = React.useState<PostDetail | null>(null);
@@ -203,7 +204,7 @@ export function PostView({ postId }: { postId: string }) {
                   post={detail}
                   onRsvpChange={(_id, state) => handleRsvp(state)}
                   onPollChange={(_id, options) => handlePoll(options)}
-                  onOpenAttendees={(id) => setAttendeesPostId(id)}
+                  onOpenPeople={setPeople}
                 />
               )}
             </div>
@@ -226,8 +227,8 @@ export function PostView({ postId }: { postId: string }) {
       )}
 
       <AttendeesDialog
-        postId={attendeesPostId}
-        onOpenChange={(open) => !open && setAttendeesPostId(null)}
+        target={people}
+        onOpenChange={(open) => !open && setPeople(null)}
       />
     </section>
   );

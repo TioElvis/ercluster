@@ -41,6 +41,7 @@ export const boardApi = {
     max_participants?: number | null;
     poll_mode?: PollMode;
     poll_multi?: boolean;
+    poll_public?: boolean;
     options?: string[];
     participate?: boolean;
   }) => request<PostDetail>("/posts", { method: "POST", body: JSON.stringify(body) }),
@@ -57,6 +58,8 @@ export const boardApi = {
   toggleLike: (id: string) => request<LikeState>(`/posts/${id}/like`, { method: "POST" }),
   toggleRsvp: (id: string) => request<RsvpState>(`/posts/${id}/rsvp`, { method: "POST" }),
   listAttendees: (id: string) => request<UserPublic[]>(`/posts/${id}/attendees`),
+  listVoters: (postId: string, optionId: string) =>
+    request<UserPublic[]>(`/posts/${postId}/poll/options/${optionId}/voters`),
   votePoll: (postId: string, optionId: string) =>
     request<PollState>(`/posts/${postId}/poll/vote`, {
       method: "POST",

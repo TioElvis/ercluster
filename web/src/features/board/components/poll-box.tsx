@@ -7,6 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { boardApi } from "@/features/board/api"
 import { ApiError } from "@/shared/lib/api";
+import { canSeeNames, type PeopleTarget } from "@/features/board/people";
 import { useI18n } from "@/shared/providers/i18n-provider";
 import type { PollOption, Post, RsvpState } from "@/features/board/types";
 
@@ -19,14 +20,24 @@ export function PollBox({
   post,
   onRsvpChange,
   onPollChange,
-  onOpenAttendees,
+  onOpenPeople,
 }: {
   post: Post;
   onRsvpChange: (postId: string, state: RsvpState) => void;
   onPollChange: (postId: string, options: PollOption[]) => void;
-  onOpenAttendees: (postId: string) => void;
+  onOpenPeople: (target: PeopleTarget) => void;
 }) {
   const { t } = useI18n();
+  // Said before anyone votes or joins.
+  const audience =
+    post.poll_public === true
+      ? t("pollBox.namesPublic")
+      : post.poll_public === false
+        ? t("pollBox.namesAuthor")
+        : post.poll_mode === "options"
+          ? t("pollBox.namesNobody")
+          : t("pollBox.namesPublic");
+
   return (
     <div className="relative mt-3 pl-5" onClick={(e) => e.stopPropagation()}>
       <span aria-hidden className="absolute left-2 top-0 h-full w-px bg-[var(--border)]" />
@@ -37,14 +48,15 @@ export function PollBox({
           <span>{t("pollBox.bar")}</span>
         </div>
         {post.poll_mode === "options" ? (
-          <OptionsPoll post={post} onPollChange={onPollChange} />
+          <OptionsPoll post={post} onPollChange={onPollChange} onOpenPeople={onOpenPeople} />
         ) : (
           <AttendanceControls
             post={post}
             onRsvpChange={onRsvpChange}
-            onOpenAttendees={onOpenAttendees}
+            onOpenPeople={onOpenPeople}
           />
         )}
+        <p className="px-3 pb-3 font-mono text-[11px] text-[var(--text-muted)]">{audience}</p>
       </div>
     </div>
   );
@@ -53,11 +65,11 @@ export function PollBox({
 function AttendanceControls({
   post,
   onRsvpChange,
-  onOpenAttendees,
+  onOpenPeople,
 }: {
   post: Post;
   onRsvpChange: (postId: string, state: RsvpState) => void;
-  onOpenAttendees: (postId: string) => void;
+  onOpenPeople: (target: PeopleTarget) => void;
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = React.useState(false);
@@ -96,11 +108,12 @@ function AttendanceControls({
       <div className="flex flex-wrap items-center justify-between gap-3 p-3">
         <button
           type="button"
+          disabled={!canSeeNames(post)}
           onClick={(e) => {
             e.stopPropagation();
-            onOpenAttendees(post.id);
+            onOpenPeople({ postId: post.id });
           }}
-          className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs hover:bg-[var(--surface-2)] rounded-[var(--radius-pill)]"
+          className="inline-flex items-center gap-1.5 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs enabled:hover:bg-[var(--surface-2)] rounded-[var(--radius-pill)]"
         >
           <Users className="h-3.5 w-3.5" />
           {capacity}
@@ -139,9 +152,11 @@ function AttendanceControls({
 function OptionsPoll({
   post,
   onPollChange,
+  onOpenPeople,
 }: {
   post: Post;
   onPollChange: (postId: string, options: PollOption[]) => void;
+  onOpenPeople: (target: PeopleTarget) => void;
 }) {
   const { t } = useI18n();
   const [busy, setBusy] = React.useState(false);
@@ -172,14 +187,14 @@ function OptionsPoll({
       {post.poll_options.map((o) => {
         const pct = total > 0 ? Math.round((o.vote_count / total) * 100) : 0;
         return (
+          <div key={o.id} className="flex items-stretch gap-1.5">
           <button
-            key={o.id}
             type="button"
             disabled={busy}
             aria-pressed={o.voted_by_me}
             onClick={(e) => vote(e, o.id)}
             className={cn(
-              "relative overflow-hidden border px-2.5 py-2 text-left transition-colors rounded-[var(--radius-inner)]",
+              "relative min-w-0 flex-1 overflow-hidden border px-2.5 py-2 text-left transition-colors rounded-[var(--radius-inner)]",
               o.voted_by_me
                 ? "border-[var(--ring)] bg-[var(--surface)]"
                 : "border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-2)]",
@@ -213,6 +228,19 @@ function OptionsPoll({
               </span>
             </span>
           </button>
+          {canSeeNames(post) && (
+            <button
+              type="button"
+              disabled={o.vote_count === 0}
+              onClick={() => onOpenPeople({ postId: post.id, optionId: o.id, optionText: o.text })}
+              aria-label={t("pollBox.showVoters", { option: o.text })}
+              title={t("pollBox.showVoters", { option: o.text })}
+              className="shrink-0 border border-[var(--border)] bg-[var(--surface)] px-2 enabled:hover:bg-[var(--surface-2)] disabled:opacity-40 rounded-[var(--radius-inner)]"
+            >
+              <Users className="h-3.5 w-3.5" />
+            </button>
+          )}
+          </div>
         );
       })}
       <p className="font-mono text-[11px] text-[var(--text-muted)]">

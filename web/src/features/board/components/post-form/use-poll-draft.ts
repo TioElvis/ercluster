@@ -12,6 +12,7 @@ export function usePollDraft() {
   const [pollMode, setPollMode] = React.useState<PollMode>("attendance");
   const [options, setOptions] = React.useState<string[]>(["", ""]);
   const [pollMulti, setPollMulti] = React.useState(false);
+  const [pollPublic, setPollPublic] = React.useState(false);
   const [participate, setParticipate] = React.useState(true);
 
   const reset = React.useCallback((editing: Post | null) => {
@@ -20,6 +21,7 @@ export function usePollDraft() {
     setCustomMax(editing?.max_participants ?? 5);
     setPollMode(editing?.poll_mode ?? "attendance");
     setPollMulti(editing?.poll_multi ?? false);
+    setPollPublic(editing?.poll_public ?? false);
     setOptions(editing?.poll_options?.length ? editing.poll_options.map((o) => o.text) : ["", ""]);
     setParticipate(true);
   }, []);
@@ -39,6 +41,8 @@ export function usePollDraft() {
     setPollMulti,
     participate,
     setParticipate,
+    pollPublic,
+    setPollPublic,
     reset,
   };
 }

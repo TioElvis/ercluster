@@ -70,6 +70,9 @@ class Post(IdMixin, TimestampMixin, Base):
         server_default=PollMode.ATTENDANCE.value,
     )
     poll_multi: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Who sees the names behind a poll: everyone (True) or the author (False).
+    # NULL = polls older than the choice: options anonymous, attendance visible.
+    poll_public: Mapped[bool | None]
 
     author: Mapped[User] = relationship("User")
     comments: Mapped[list[Comment]] = relationship(

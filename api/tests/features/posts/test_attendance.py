@@ -40,12 +40,22 @@ async def test_join_leave_and_full(client, users, poll):
 
 
 async def test_attendees(client, users, poll):
-    post = await poll()
+    post = await poll(poll_public=True)
     for login in ("alice", "bob"):
         client.auth_ctx.current = users[login]
         await client.post(f"/posts/{post['id']}/rsvp")
     people = (await client.get(f"/posts/{post['id']}/attendees")).json()
     assert {p["login"] for p in people} == {"alice", "bob"}
+
+
+async def test_private_attendees_only_for_the_author(client, users, poll):
+    post = await poll()
+    assert post["poll_public"] is False
+    url = f"/posts/{post['id']}/attendees"
+    client.auth_ctx.current = users["bob"]
+    assert (await client.get(url)).status_code == 403
+    client.auth_ctx.current = users["alice"]
+    assert (await client.get(url)).status_code == 200
 
 
 async def test_editing_seats(client, users, poll):
